@@ -1,0 +1,153 @@
+// Skema data Studivo. Nama tabel dan kolom mengikuti PRD bagian "Data dan keamanan".
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum TingkatLelah {
+  rendah
+  sedang
+  tinggi
+}
+
+enum SumberRencana {
+  ai
+  cadangan
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String   @map("hash_password")
+  nama         String
+  isDemo       Boolean  @default(false) @map("is_demo")
+  /// Jam bangun biasa "HH:MM". Null = belum diatur; jam berhenti memakai bawaan.
+  jamBangun        String? @map("jam_bangun")
+  /// Target tidur dalam menit. Jam berhenti = jam bangun - target tidur - 30 menit bersiap.
+  targetTidurMenit Int     @default(480) @map("target_tidur_menit")
+  createdAt    DateTime @default(now()) @map("waktu_dibuat")
+
+  checkins     Checkin[]
+  plans        Plan[]
+  planRequests PlanRequest[]
+  feedbacks    Feedback[]
+  rekapSesi    RekapSesi[]
+
+  @@map("users")
+}
+
+model Checkin {
+  id             String       @id @default(cuid())
+  userId         String       @map("user_id")
+  /// Tanggal lokal pengguna, format YYYY-MM-DD.
+  tanggal        String
+  jamTidur       Float        @map("jam_tidur")
+  stres          Int
+  jamLayar       Float        @map("jam_layar")
+  /// Null jika tes reaksi dilewati.
+  medianReaksiMs Int?         @map("median_reaksi_ms")
+  jumlahLambat   Int          @map("jumlah_lambat")
+  /// Delapan waktu reaksi dalam milidetik. Kosong jika tes dilewati.
+  percobaanMs    Int[]        @map("percobaan_ms")
+  /// Baseline yang dipakai saat check-in ini. Null jika belum ada 3 check-in sebelumnya.
+  baselineMs     Int?         @map("baseline_ms")
+  poin           Int
+  tingkatLelah   TingkatLelah @map("tingkat_lelah")
+  alasan         String
+  /// true untuk data contoh di akun demo.
+  dataContoh     Boolean      @default(false) @map("data_contoh")
+  createdAt      DateTime     @default(now()) @map("waktu_dibuat")
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plans Plan[]
+
+  @@unique([userId, tanggal])
+  @@map("checkins")
+}
+
+model Plan {
+  id          String        @id @default(cuid())
+  userId      String        @map("user_id")
+  checkinId   String?       @map("checkin_id")
+  jamBerhenti String        @map("jam_berhenti")
+  modeCukup   Boolean       @map("mode_cukup")
+  ceritaTugas String        @map("cerita_tugas")
+  hasil       Json
+  sumber      SumberRencana
+  dataContoh  Boolean       @default(false) @map("data_contoh")
+  createdAt   DateTime      @default(now()) @map("waktu_dibuat")
+
+  user     User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  checkin  Checkin?   @relation(fields: [checkinId], references: [id], onDelete: SetNull)
+  feedback Feedback?
+  rekap    RekapSesi?
+
+  @@index([userId, createdAt])
+  @@map("plans")
+}
+
+/// Satu baris per permintaan susun rencana, untuk batas 10 per jam.
+model PlanRequest {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  createdAt DateTime @default(now()) @map("waktu_dibuat")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("plan_requests")
+}
+
+/// Umpan balik setelah menjalankan sesi: apakah rencananya membantu. Satu per rencana.
+model Feedback {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  planId      String   @unique @map("plan_id")
+  membantu    Boolean
+  /// Catatan opsional, maksimal 280 karakter. Tidak dikirim ke AI.
+  catatan     String?
+  sesiSelesai Int      @map("sesi_selesai")
+  sesiTotal   Int      @map("sesi_total")
+  dataContoh  Boolean  @default(false) @map("data_contoh")
+  createdAt   DateTime @default(now()) @map("waktu_dibuat")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan Plan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("umpan_balik")
+}
+
+/// Rekap timer untuk satu rencana: dihitung di browser, dikirim saat malam selesai. Satu per rencana.
+model RekapSesi {
+  id             String   @id @default(cuid())
+  userId         String   @map("user_id")
+  planId         String   @unique @map("plan_id")
+  /// Menit sesi yang benar-benar berjalan (tanpa waktu ditahan).
+  fokusMenit     Int      @map("fokus_menit")
+  sesiTuntas     Int      @map("sesi_tuntas")
+  sesiTotal      Int      @map("sesi_total")
+  jedaDiambil    Int      @map("jeda_diambil")
+  kaliDitahan    Int      @map("kali_ditahan")
+  /// Berapa kali tab Studivo ditinggalkan saat sesi berjalan.
+  kaliTinggalTab Int      @map("kali_tinggal_tab")
+  /// Per kegiatan jeda: { disarankan, dilakukan }. Untuk mengurutkan saran jeda malam berikutnya.
+  kegiatanJeda   Json?    @map("kegiatan_jeda")
+  jedaDitambah   Int      @default(0) @map("jeda_ditambah_menit")
+  /// Catatan per sesi: jam mulai, menit rencana, menit fokus, status. Lihat SesiAktual di lib/plan/timer.ts.
+  sesi           Json?
+  dataContoh     Boolean  @default(false) @map("data_contoh")
+  createdAt      DateTime @default(now()) @map("waktu_dibuat")
+  updatedAt      DateTime @updatedAt @map("waktu_diubah")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan Plan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("rekap_sesi")
+}

@@ -1,26 +1,140 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-bg: #f5f7fb;
+  --color-card: #ffffff;
+  --color-ink: #0f172a;
+  /* #5b6b80: lolos 4,5:1 di bg (5,07), mist (4,97), dan putih (5,44). #64748b lama gagal di bg dan mist. */
+  --color-ink-2: #5b6b80;
+  --color-line: #e2e8f0;
+  --color-mist: #f1f5f9;
+  --color-sky: #dbeafe;
+  --color-iris: #2563eb;
+  --color-iris-2: #7c3aed;
+  --color-night: #1e1b4b;
+  --color-night-2: #312e81;
+  --color-lamp: #f59e0b;
+  --color-lamp-soft: #fef3c7;
+  /* Warna jenis rencana. Semua lolos 4,5:1 di putih. Tidak ada merah: lelah bukan error. */
+  --color-rendah: #15803d;
+  --color-sedang: #a16207;
+  --color-berat: #c2410c;
+  /* Merah hanya untuk error dan sesi yang lewat jam berhenti. */
+  --color-tinggi: #dc2626;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-feature-settings: "cv11", "ss01";
+}
+
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+/* R-39: kursor tangan untuk semua kontrol yang aktif, sekali di sini. Tailwind v4 tidak memasangnya di button. */
+a[href],
+button:not(:disabled),
+summary,
+select,
+label[for],
+[role="button"],
+[role="switch"],
+[role="radio"],
+[role="tab"] {
+  cursor: pointer;
+}
+button:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-iris);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Kartu standar */
+.card {
+  background: #fff;
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
+  box-shadow:
+    0 1px 2px rgb(15 23 42 / 0.04),
+    0 6px 20px -12px rgb(15 23 42 / 0.12);
+}
+
+/* Kompatibilitas: kelas lama tombol utama = biru solid */
+.btn-glow {
+  background-color: var(--color-iris);
+  box-shadow: 0 1px 2px rgb(37 99 235 / 0.3), 0 6px 16px -8px rgb(37 99 235 / 0.6);
+  transition: background-color 0.15s;
+}
+.btn-glow:hover {
+  background-color: #1d4ed8;
+}
+
+/* Range input */
+.range {
+  appearance: none;
+  height: 44px;
+  background: transparent;
+  width: 100%;
+  cursor: pointer;
+}
+.range::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--color-iris) var(--fill, 0%), var(--color-mist) var(--fill, 0%));
+}
+.range::-moz-range-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-mist);
+}
+.range::-moz-range-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-iris);
+}
+.range::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -7px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid var(--color-iris);
+  box-shadow: 0 2px 6px rgb(15 23 42 / 0.2);
+}
+.range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid var(--color-iris);
 }
