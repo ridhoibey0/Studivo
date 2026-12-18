@@ -5,7 +5,7 @@ Studivo membantu mahasiswa menyusun rencana belajar malam yang sesuai dengan kon
 Setiap malam alurnya sama:
 
 1. **Check-in kondisi.** Isi jam tidur semalam, tingkat stres (1 sampai 5), dan lama menatap layar, lalu ikuti tes reaksi sekitar satu menit. Studivo menghitung tanda lelah dengan aturan tetap dan menyarankan rencana biasa, ringan, atau paling ringan.
-2. **Susun rencana.** Tulis tugas dengan kalimat biasa, misalnya "Kuis Statistika besok jam 8 pagi". AI menyusun sesi dan jeda sampai jam berhenti, dengan satu kalimat alasan untuk tiap sesi dan tiap tugas yang ditunda.
+2. **Susun rencana.** Tulis tugas dengan kalimat biasa, misalnya "Kuis Statistika besok jam 8 pagi". Gemini membaca cerita menjadi daftar yang bisa diperiksa. Studivo menghitung sesi dan jeda dengan aturan tetap, lalu Gemini memberi alasan untuk tiap sesi dan tugas yang ditunda.
 3. **Jalankan timer.** Sesi dan jeda berjalan satu per satu. Saat jeda, Studivo menyarankan kegiatan yang cocok dengan kondisi malam itu.
 4. **Tutup malam.** Lihat rincian tiap sesi dan jawab satu pertanyaan: apakah rencana malam ini membantu?
 
@@ -31,7 +31,7 @@ Ambang ini aturan awal buatan tim dan belum diuji secara medis. Studivo bukan al
 
 - Jam berhenti dihitung mundur dari jam bangun dan target tidur, dan bisa diganti untuk satu malam.
 - Mode "Cukup untuk malam ini": hanya tugas bertenggat dalam 24 jam yang dijadwalkan.
-- Setiap rencana dari AI diperiksa dengan lima aturan sebelum tampil: bentuk balasan, durasi sesi, jeda minimal 5 menit, semua sesi selesai sebelum jam berhenti (termasuk lewat tengah malam), dan tidak ada tugas yang hilang.
+- Jadwal dihitung dengan aturan tetap dan diperiksa sebelum tampil: bentuk data, durasi sesi, jeda minimal 5 menit, semua sesi selesai sebelum jam berhenti (termasuk lewat tengah malam), dan tidak ada tugas yang hilang. Gemini hanya menulis alasan dan ringkasan.
 - Kalau AI gagal atau hasilnya tidak lolos, Studivo menyusun rencana cadangan tanpa AI.
 
 ### Timer fokus
@@ -69,7 +69,7 @@ Ambang ini aturan awal buatan tim dan belum diuji secara medis. Studivo bukan al
 | Tampilan | Tailwind CSS 4, Recharts untuk grafik |
 | Database | PostgreSQL lewat Prisma 7 dan `@prisma/adapter-pg` |
 | Login | Sesi JWT (`jose`) di cookie httpOnly, password dengan `bcryptjs` |
-| AI | SumoPod (endpoint format OpenAI), divalidasi dengan `zod` |
+| AI | Gemini API, balasan JSON divalidasi dengan `zod` |
 | Test | `node:test` + `tsx` |
 
 ## Menjalankan di komputer sendiri
@@ -87,9 +87,8 @@ Isi `.env`:
 | --- | --- |
 | `DATABASE_URL` | URL PostgreSQL. Untuk lokal, pakai URL yang dicetak `npm run db:dev` |
 | `SESSION_SECRET` | String acak minimal 32 karakter |
-| `SUMOPOD_API_KEY` | Kunci API SumoPod. Kosongkan untuk memakai rencana cadangan saja |
-| `SUMOPOD_BASE_URL` | Bawaan `https://ai.sumopod.com/v1` |
-| `SUMOPOD_MODEL` | Nama model, misalnya `gpt-4o-mini` |
+| `GEMINI_API_KEY` | Kunci API Gemini. Kosongkan untuk memakai jalur tanpa AI |
+| `GEMINI_MODEL` | Model Gemini, bawaan `gemini-3.5-flash-lite` |
 | `DATABASE_POOL_MAX` | Opsional, ukuran pool koneksi per proses (bawaan 5) |
 
 Lalu siapkan database dan jalankan aplikasi:
