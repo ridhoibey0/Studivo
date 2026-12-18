@@ -44,7 +44,7 @@ describe("isolasi data antar pengguna", () => {
       const src = readFileSync(f, "utf8");
       if (!/^["']use client["']/.test(src)) continue;
       assert.doesNotMatch(src, /from "@\/lib\/(db|dal|session)"/, `${f} komponen klien mengimpor modul server`);
-      assert.doesNotMatch(src, /SUMOPOD_API_KEY|process\.env\.(?!NEXT_PUBLIC_)/, `${f} membaca env server`);
+      assert.doesNotMatch(src, /GEMINI_API_KEY|process\.env\.(?!NEXT_PUBLIC_)/, `${f} membaca env server`);
     }
   });
 

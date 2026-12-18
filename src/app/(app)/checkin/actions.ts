@@ -57,7 +57,7 @@ export async function simpanCheckin(input: CheckinInput): Promise<{ error: strin
     });
   } catch (err) {
     console.error("[checkin] gagal menyimpan", err);
-    return { error: "Check-in belum tersimpan karena gangguan server. Hasil tesmu masih ada; coba kirim lagi." };
+    return { error: "Hasil tesmu masih ada di halaman ini. Coba kirim lagi." };
   }
   redirect("/checkin");
 }

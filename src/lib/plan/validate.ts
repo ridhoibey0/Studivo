@@ -36,9 +36,9 @@ export function checkRencana(input: unknown, ctx: CheckContext): CheckResult {
     if (s.durasi_menit <= 0) masalah.push(`${label}: durasi harus lebih dari 0 menit.`);
     if (s.durasi_menit > ctx.batasSesi)
       masalah.push(`${label}: ${s.durasi_menit} menit melewati batas ${ctx.batasSesi} menit.`);
-    if (s.start < anchor - 5) masalah.push(`${label}: mulai ${idTime(s.mulai)}, sebelum jam sekarang.`);
+    if (s.start < anchor - 5) masalah.push(`${label}: mulai ${idTime(s.mulai)}, sudah lewat dari jam sekarang. Susun ulang rencananya.`);
     const end = s.start + s.durasi_menit;
-    if (end > stop) masalah.push(`${label}: selesai setelah jam berhenti ${idTime(ctx.jamBerhenti)}.`);
+    if (end > stop) masalah.push(`${label}: selesai setelah jam berhenti ${idTime(ctx.jamBerhenti)}. Kurangi durasinya atau tunda sesinya.`);
     const next = sesi[i + 1];
     if (next) {
       if (next.start < end) masalah.push(`${label} bertabrakan dengan sesi berikutnya.`);

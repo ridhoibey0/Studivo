@@ -13,7 +13,7 @@ export type DayPoint = {
 };
 
 // Dua warna saja: biru untuk hari aman, oranye untuk hari yang jadi tanda lelah.
-const C = { normal: "#2563EB", kena: "#C2410C", netral: "#64748B", ink: "#0F172A", ink2: "#5B6B80", grid: "#E2E8F0" };
+const C = { normal: "#4f3fd8", kena: "#C2410C", netral: "#6b6890", ink: "#1C1A3A", ink2: "#5C5A78", grid: "#E4E2F3" };
 
 type Key = "tidur" | "stres" | "reaksi" | "layar";
 
@@ -67,7 +67,7 @@ function metrik(baseline: number | null, top: { tidur: number; layar: number; re
       kena: (v) => baseline !== null && v >= baseline * 1.15,
       catatan: baseline
         ? "Reaksi 15% atau lebih lambat dari biasanya dihitung 1 tanda lelah. Batang lebih tinggi berarti lebih lambat. Hari tes dilewati tidak punya batang."
-        : "Reaksi biasamu dihitung dari 3 check-in pertama. Sampai itu, reaksi belum dihitung sebagai tanda lelah.",
+        : "Reaksi biasamu diambil dari 3 check-in pertama yang memakai tes. Sebelum itu, reaksi belum dihitung sebagai tanda lelah.",
       domain: [0, top.reaksi],
     },
     {
@@ -217,7 +217,7 @@ export function TrenChart({ days, baseline }: { days: DayPoint[]; baseline: numb
             <>
               <li className="flex items-center gap-1.5">
                 <span aria-hidden className="size-2.5 rounded-sm" style={{ background: C.normal }} />
-                Aman
+                Dalam batas
               </li>
               <li className="flex items-center gap-1.5">
                 <span aria-hidden className="size-2.5 rounded-sm" style={{ background: C.kena }} />
@@ -239,7 +239,7 @@ export function TrenChart({ days, baseline }: { days: DayPoint[]; baseline: numb
             <>
               {" "}
               <b className="font-semibold">
-                {hariKena.length ? `Tanda lelah: ${hariKena.map((d) => d.label).join(", ")}.` : "Minggu ini tidak ada tanda lelah dari sini."}
+                {hariKena.length ? `Tanda lelah: ${hariKena.map((d) => d.label).join(", ")}.` : "Minggu ini tidak ada tanda lelah dari data ini."}
               </b>
             </>
           )}

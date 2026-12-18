@@ -28,7 +28,7 @@ export function JamTidur({ jamBangun, targetTidurMenit }: { jamBangun: string | 
       <form action={action} className="mt-5 grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
         <div>
           <label htmlFor={idBangun} className="block text-sm font-semibold">
-            Biasanya bangun jam
+            Biasanya bangun pukul
           </label>
           <select id={idBangun} name="jamBangun" value={bangun} onChange={(e) => setBangun(e.target.value)} className={selectCls}>
             {JAM_BANGUN.map((j) => (
@@ -57,7 +57,7 @@ export function JamTidur({ jamBangun, targetTidurMenit }: { jamBangun: string | 
           </select>
         </div>
         <SubmitButton pending={pending} pendingText="Menyimpan…" disabled={!berubah && jamBangun !== null}>
-          Simpan
+          Simpan jam tidur
         </SubmitButton>
       </form>
       <p className="mt-4 rounded-xl bg-mist p-4 text-sm leading-relaxed text-ink-2">

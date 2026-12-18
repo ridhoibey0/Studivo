@@ -17,8 +17,8 @@ export function RiwayatJeda({ jumlah, isDemo }: { jumlah: number; isDemo: boolea
         <p className="text-sm font-semibold">Riwayat kegiatan jeda</p>
         <p className="mt-0.5 text-[13px] leading-relaxed text-ink-2">
           {kosong
-            ? "Tidak ada riwayat. Saran jeda hanya memakai kondisi check-in malam itu."
-            : `Kegiatan yang kamu lakukan dan nilai dari ${jumlah} malam. Dipakai untuk mengurutkan saran jeda.`}
+            ? "Belum ada riwayat. Saran jeda hanya memakai hasil check-in malam itu."
+            : `Kegiatan jeda yang kamu tandai dan nilainya, dari ${jumlah} malam. Dipakai untuk mengurutkan saran jeda.`}
         </p>
         {state?.ok && (
           <p role="status" className="mt-1 text-[13px] font-medium text-green-700">

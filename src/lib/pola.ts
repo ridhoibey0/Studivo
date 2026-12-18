@@ -43,7 +43,7 @@ export function bacaPola(rows: PolaCheckin[], baseline: number | null, rekap: Po
       {
         nada: "info",
         judul: "Pola mulai terbaca setelah 3 check-in",
-        isi: `Baru ${n} check-in dalam 7 hari ini. Satu hari belum cukup untuk melihat kebiasaan.`,
+        isi: `Baru ${n} dari 3 check-in dalam 7 hari terakhir.`,
         aturan: "Butuh minimal 3 check-in dalam 7 hari.",
       },
     ];
@@ -56,7 +56,7 @@ export function bacaPola(rows: PolaCheckin[], baseline: number | null, rekap: Po
     out.push({
       nada: "perhatian",
       judul: `Rencana paling ringan ${beruntun} hari berturut-turut`,
-      isi: "Malam ini, pilih jam berhenti lebih awal dan pakai mode Cukup untuk malam ini.",
+      isi: "Malam ini, coba jam berhenti yang lebih awal dan nyalakan mode cukup.",
       aturan: "Dihitung dari check-in pada hari-hari yang bersambung.",
     });
   }
@@ -84,7 +84,7 @@ export function bacaPola(rows: PolaCheckin[], baseline: number | null, rekap: Po
           ? 0
           : rows.filter((r) => (slowdownPct(r.medianReaksiMs, baseline) ?? 0) >= THRESHOLDS.reactionSlowdownPct).length,
       teks: (k: number) => `Reaksi ${THRESHOLDS.reactionSlowdownPct}% lebih lambat dari biasanya pada ${k} dari ${n} hari`,
-      saran: "Reaksi yang melambat sering muncul bersama tidur yang pendek.",
+      saran: "Bandingkan dengan jam tidur di hari yang sama di tab Grafik.",
       aturan: `Reaksi biasamu ${baseline ?? "-"} ms; ${THRESHOLDS.reactionSlowdownPct}% lebih lambat = 1 tanda lelah.`,
     },
   ]
@@ -104,7 +104,7 @@ export function bacaPola(rows: PolaCheckin[], baseline: number | null, rekap: Po
       out.push({
         nada: "info",
         judul: `Rata-rata ${String(rata).replace(".", ",")} kali meninggalkan tab per malam`,
-        isi: "Tutup tab lain dan jauhkan ponsel sebelum menekan Mulai sesi.",
+        isi: "Tutup tab lain dan jauhkan ponsel sebelum memulai sesi.",
         aturan: `Dari ${malamTimer.length} malam yang memakai timer. Hanya dihitung saat sesi berjalan, bukan saat jeda.`,
       });
     }

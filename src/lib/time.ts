@@ -47,7 +47,19 @@ export function formatTanggal(ymd: string, withDay = true): string {
   return withDay ? `${HARI[weekday(ymd)]}, ${base}` : base;
 }
 
-export const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+/**
+ * Daftar tanggal untuk prompt AI, supaya AI tidak menghitung sendiri "Jumat depan" itu tanggal berapa:
+ * "hari ini = 2026-12-12 (Sabtu, 12 Des); besok = 2026-12-13 (Minggu, 13 Des); Senin = ...".
+ */
+export function daftarTanggal(hariIni: string, hari = 15): string {
+  return Array.from({ length: hari }, (_, i) => {
+    const t = addDays(hariIni, i);
+    const nama = i === 0 ? "hari ini" : i === 1 ? "besok" : i === 2 ? "lusa" : HARI[weekday(t)];
+    return `${nama} = ${t} (${formatTanggal(t)})`;
+  }).join("; ");
+}
+
+export const TIME_RE =/^([01]\d|2[0-3]):[0-5]\d$/;
 
 export function toMin(hhmm: string): number {
   const [h, m] = hhmm.split(":").map(Number);

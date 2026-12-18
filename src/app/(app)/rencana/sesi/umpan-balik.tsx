@@ -6,17 +6,26 @@ import { Spinner } from "@/components/app/field";
 import { IconCheck, IconCoffee, IconEye, IconList, IconMoon, IconTarget } from "@/components/app/icons";
 import { Alert, CardTitle, IconChip, btn, type Tone } from "@/components/ui";
 import type { Rekap, SesiAktual, StatusSesi } from "@/lib/plan/timer";
+import { ALASAN_TIDAK, labelAlasan, type AlasanTidak } from "@/lib/plan/umpan";
 import { idTime } from "@/lib/time";
 import { kirimUmpanBalik } from "./actions";
 
-export type FeedbackAwal = { membantu: boolean; catatan: string | null; sesiSelesai: number };
+export type FeedbackAwal = { membantu: boolean; catatan: string | null; alasan: AlasanTidak | null; sesiSelesai: number };
 
 const MAKS = 280;
 
 const PILIHAN = [
   { nilai: true, judul: "Membantu", sub: "Urutan dan panjang sesinya cocok untuk malam ini." },
-  { nilai: false, judul: "Tidak membantu", sub: "Ada sesi yang terlalu panjang, pendek, atau salah urutan." },
+  { nilai: false, judul: "Tidak membantu", sub: "Ada yang kurang pas. Pilih alasannya supaya rencana besok menyesuaikan." },
 ] as const;
+
+/** Apa yang berubah di rencana berikutnya, per alasan. Sama dengan aturan di lib/plan/umpan.ts. */
+const AKIBAT: Record<AlasanTidak, string> = {
+  terlalu_panjang: "Rencana berikutnya memakai sesi yang lebih pendek.",
+  terlalu_pendek: "Rencana berikutnya memakai panjang sesi penuh, tetap dalam batas rencanamu.",
+  urutan: "Saat menyusun rencana berikutnya, kamu bisa menandai tugas yang mau dikerjakan dulu.",
+  terlalu_banyak: "Rencana berikutnya memakai mode cukup: hanya tugas dengan tenggat 24 jam ke depan.",
+};
 
 export function UmpanBalik({
   planId,
@@ -39,17 +48,25 @@ export function UmpanBalik({
   const [edit, setEdit] = useState(!awal);
   const [pilihan, setPilihan] = useState<boolean | null>(awal?.membantu ?? null);
   const [catatan, setCatatan] = useState(awal?.catatan ?? "");
+  const [alasan, setAlasan] = useState<AlasanTidak | null>(awal?.alasan ?? null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const ids = { catatan: useId(), hint: useId(), err: useId() };
+  const ids = { catatan: useId(), hint: useId(), err: useId(), alasan: useId() };
 
   function kirim() {
     if (pilihan === null) return;
     setError(null);
+    const alasanKirim = pilihan ? null : alasan;
     startTransition(async () => {
-      const res = await kirimUmpanBalik({ planId, membantu: pilihan, catatan: catatan.trim() || undefined, sesiSelesai: tuntas });
+      const res = await kirimUmpanBalik({
+        planId,
+        membantu: pilihan,
+        catatan: catatan.trim() || undefined,
+        alasan: alasanKirim,
+        sesiSelesai: tuntas,
+      });
       if (!res.ok) return setError(res.error);
-      setTerkirim({ membantu: pilihan, catatan: catatan.trim() || null, sesiSelesai: tuntas });
+      setTerkirim({ membantu: pilihan, catatan: catatan.trim() || null, alasan: alasanKirim, sesiSelesai: tuntas });
       setEdit(false);
     });
   }
@@ -73,13 +90,18 @@ export function UmpanBalik({
               <h2 id="ub-judul" className="mt-3 text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">
                 Kamu menilai rencana ini {terkirim.membantu ? "membantu" : "tidak membantu"}.
               </h2>
+              {!terkirim.membantu && terkirim.alasan && (
+                <p className="mt-3 text-[15px] leading-relaxed text-ink">
+                  Alasannya: {labelAlasan(terkirim.alasan)?.toLowerCase()}. {AKIBAT[terkirim.alasan]}
+                </p>
+              )}
               {terkirim.catatan && (
                 <blockquote className="mt-4 rounded-xl border-l-4 border-iris bg-mist px-4 py-3 text-[15px] leading-relaxed text-ink">
                   {terkirim.catatan}
                 </blockquote>
               )}
               <p className="mt-4 max-w-prose text-sm leading-relaxed text-ink-2">
-                Penilaian ini masuk ke dashboard. Dari situ kamu bisa membandingkan rencana yang cocok dan yang tidak.
+                Penilaian ini tampil di dashboard, jadi kamu bisa melihat rencana mana yang cocok untukmu.
               </p>
               <div className="mt-6 flex flex-wrap gap-2">
                 <Link href="/dashboard" className={btn("primary", "lg")}>
@@ -112,7 +134,7 @@ export function UmpanBalik({
                       <label
                         key={String(p.nilai)}
                         className={`relative flex min-h-24 cursor-pointer flex-col justify-center rounded-xl border-2 px-4 py-4 transition-colors has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-iris/20 ${
-                          aktif ? "border-iris bg-blue-50" : "border-line bg-white hover:border-blue-300"
+                          aktif ? "border-iris bg-sky" : "border-line bg-white hover:border-iris/40"
                         }`}
                       >
                         <input type="radio" name="membantu" className="sr-only" checked={aktif} onChange={() => setPilihan(p.nilai)} />
@@ -131,6 +153,36 @@ export function UmpanBalik({
                   })}
                 </div>
               </fieldset>
+
+              {pilihan === false && (
+                <fieldset className="mt-5" aria-describedby={ids.alasan}>
+                  <legend className="text-sm font-semibold">
+                    Apa yang kurang pas? <span className="font-normal text-ink-2">(pilih satu, boleh dilewati)</span>
+                  </legend>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {ALASAN_TIDAK.map((a) => {
+                      const aktif = alasan === a.nilai;
+                      return (
+                        <button
+                          key={a.nilai}
+                          type="button"
+                          aria-pressed={aktif}
+                          onClick={() => setAlasan(aktif ? null : a.nilai)}
+                          className={`min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors ${
+                            aktif ? "border-iris bg-iris text-white hover:bg-iris-2" : "border-line bg-white text-ink hover:border-iris/40"
+                          }`}
+                        >
+                          {aktif && <IconCheck className="-ml-1 mr-1.5 inline size-3.5 align-[-2px]" />}
+                          {a.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p id={ids.alasan} className="mt-2 text-[13px] leading-relaxed text-ink-2" aria-live="polite">
+                    {alasan ? AKIBAT[alasan] : "Kalau dipilih, rencana besok menyesuaikan. Kamu tetap bisa mematikannya di halaman rencana."}
+                  </p>
+                </fieldset>
+              )}
 
               <label htmlFor={ids.catatan} className="mt-6 block text-sm font-semibold">
                 Catatan <span className="font-normal text-ink-2">(boleh dikosongkan)</span>
@@ -168,6 +220,7 @@ export function UmpanBalik({
                     onClick={() => {
                       setPilihan(terkirim.membantu);
                       setCatatan(terkirim.catatan ?? "");
+                      setAlasan(terkirim.alasan);
                       setEdit(false);
                     }}
                     className={btn("ghost", "lg")}
@@ -187,11 +240,11 @@ export function UmpanBalik({
             id="ub-lanjut"
             icon={<IconList />}
             tone="blue"
-            title={onLanjut ? "Masih ada sesi tersisa" : "Selesai untuk hari ini"}
+            title={onLanjut ? "Masih ada sesi tersisa" : "Selesai untuk malam ini"}
             sub={
               onLanjut
-                ? "Lanjutkan kalau belum lewat jam berhenti dan kamu masih kuat."
-                : "Tugas yang kamu tunda tetap ada di rencana."
+                ? "Lanjutkan kalau belum lewat jam berhenti. Berhenti di sini juga tidak apa-apa."
+                : "Tugas yang ditunda tetap tercatat untuk malam berikutnya."
             }
           />
           <div className="mt-5 grid gap-2">
@@ -217,7 +270,7 @@ export function UmpanBalik({
 /** Angka dari timer malam ini. Semuanya hitungan nyata, tanpa skor gabungan. */
 function RekapStrip({ rekap }: { rekap: Rekap }) {
   const item: { label: string; nilai: string; icon: React.ReactNode; tone: Tone }[] = [
-    { label: "Fokus berjalan", nilai: `${rekap.fokusMenit} mnt`, icon: <IconTarget className="size-4" />, tone: "blue" },
+    { label: "Waktu fokus", nilai: `${rekap.fokusMenit} mnt`, icon: <IconTarget className="size-4" />, tone: "blue" },
     { label: "Sesi tuntas", nilai: `${rekap.sesiTuntas}/${rekap.sesiTotal}`, icon: <IconCheck className="size-4" />, tone: "green" },
     { label: "Jeda diambil", nilai: String(rekap.jedaDiambil), icon: <IconCoffee className="size-4" />, tone: "teal" },
     { label: "Tab ditinggal", nilai: `${rekap.kaliTinggalTab}×`, icon: <IconEye className="size-4" />, tone: "amber" },
@@ -280,7 +333,7 @@ function SesiMalamIni({ sesi }: { sesi: SesiAktual[] }) {
                 </p>
               </div>
               {s.status === "ditunda" ? (
-                <p className="w-full text-right text-xs text-ink-2 sm:w-40">{target} mnt, untuk lain hari</p>
+                <p className="w-full text-right text-xs text-ink-2 sm:w-40">{target} mnt, dilanjutkan lain hari</p>
               ) : (
               <div className="w-full sm:w-40">
                 <p className="text-right text-xs tabular-nums text-ink-2">

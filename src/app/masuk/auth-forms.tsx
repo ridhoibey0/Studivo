@@ -23,7 +23,7 @@ export function DemoCard({ highlight }: { highlight: boolean }) {
         </Alert>
       )}
       <SubmitButton pending={pending} pendingText="Menyiapkan data contoh…" variant={highlight ? "glow" : "outline"} className="mt-4 w-full">
-        Masuk sebagai demo
+        Masuk ke akun demo
       </SubmitButton>
     </form>
   );
@@ -81,7 +81,7 @@ export function AuthForms({ initialTab, next }: { initialTab: Tab; next?: string
               {masukState.error}
             </Alert>
           )}
-          <SubmitButton pending={masukPending} pendingText="Masuk…" className="w-full">
+          <SubmitButton pending={masukPending} pendingText="Sedang masuk…" className="w-full">
             Masuk
           </SubmitButton>
         </form>

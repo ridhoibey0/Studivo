@@ -1,14 +1,16 @@
 import { BREAK_MIN, LEVEL_STYLE, type FatigueLevel } from "@/lib/fatigue";
 import { fromMin, idTime, onTimeline, roundUpTo, toMin } from "@/lib/time";
-import { bacaTugas } from "./parse";
+import { bacaTugas, type TugasTerbaca } from "./parse";
+import { urutkanTugas } from "./tugas";
 import type { Ditunda, Rencana, Sesi } from "./schema";
 
-// Rencana cadangan (PRD): tugas diurutkan dari tenggat terdekat,
-// dipecah sesuai batas durasi, lalu dipotong di jam berhenti.
+// Penjadwal utama, tanpa AI: tugas yang didahulukan pengguna dulu, lalu tenggat terdekat,
+// dipecah sesuai batas durasi, diberi jeda, lalu dipotong di jam berhenti. Hasilnya selalu sama untuk
+// masukan yang sama. AI hanya menulis ulang alasannya (lihat penjelas.ts).
 
 const SESI_MINIMAL = 15;
 
-export function rencanaCadangan(opts: {
+export function jadwalkan(opts: {
   cerita: string;
   hariIni: string;
   jamSekarang: string;
@@ -16,12 +18,17 @@ export function rencanaCadangan(opts: {
   level: FatigueLevel;
   batasSesi: number;
   modeCukup: boolean;
+  /** Daftar tugas yang sudah dicek pengguna. Kalau ada, cerita tidak dibaca ulang. */
+  daftar?: TugasTerbaca[];
+  /** Alasan batas sesi kalau berbeda dari bawaan jenis rencana, misalnya dari umpan balik. */
+  alasanBatas?: string;
+  /** Pakai panjang sesi penuh, tidak dibagi rata jadi lebih pendek (umpan balik "terlalu pendek"). */
+  sesiPenuh?: boolean;
 }): Rencana {
   const nowMin = toMin(opts.jamSekarang);
   const stop = onTimeline(opts.jamBerhenti, nowMin);
-  const tugas = bacaTugas(opts.cerita, opts.hariIni, nowMin).sort(
-    (a, b) => (a.menitKeTenggat ?? Infinity) - (b.menitKeTenggat ?? Infinity),
-  );
+  const tugas = urutkanTugas(opts.daftar ?? bacaTugas(opts.cerita, opts.hariIni, nowMin));
+  const alasanBatas = opts.alasanBatas ?? `di ${LEVEL_STYLE[opts.level].judul.toLowerCase()}`;
 
   const sesi: Sesi[] = [];
   const ditunda: Ditunda[] = [];
@@ -34,15 +41,15 @@ export function rencanaCadangan(opts: {
         tugas: t.judul,
         alasan:
           t.menitKeTenggat === null
-            ? "Mode cukup aktif, dan tenggatnya tidak disebutkan."
-            : `Mode cukup aktif. ${kapital(t.tenggatLabel)}, lebih dari 24 jam lagi.`,
+            ? "Mode cukup menyala, dan tugas ini belum punya tenggat."
+            : `Mode cukup menyala. ${kapital(t.tenggatLabel)}, lebih dari 24 jam lagi.`,
       });
       continue;
     }
 
     // Bagi rata: 60 menit dengan batas 25 → 3 × 20, bukan 25 + 25 + 10.
     const jumlahSesi = Math.ceil(t.estimasiMenit / opts.batasSesi);
-    const per = Math.min(opts.batasSesi, roundUpTo(t.estimasiMenit / jumlahSesi, 5));
+    const per = opts.sesiPenuh ? opts.batasSesi : Math.min(opts.batasSesi, roundUpTo(t.estimasiMenit / jumlahSesi, 5));
     let sisa = t.estimasiMenit;
     let bagian = 0;
     while (sisa > 0) {
@@ -56,10 +63,14 @@ export function rencanaCadangan(opts: {
         durasi_menit: durasi,
         alasan:
           bagian > 0
-            ? `Dipecah karena satu sesi dibatasi ${opts.batasSesi} menit di ${LEVEL_STYLE[opts.level].judul.toLowerCase()}.`
-            : urutan === 0
-              ? `Didahulukan karena ${t.tenggatLabel}, paling dekat di antara tugasmu.`
-              : `Dikerjakan setelah tugas yang tenggatnya lebih dekat; ${t.tenggatLabel}.`,
+            ? `Dipecah karena satu sesi dibatasi ${opts.batasSesi} menit ${alasanBatas}.`
+            : t.dahulukan
+              ? `Kamu menandainya untuk didahulukan. ${kapital(t.tenggatLabel)}.`
+              : urutan === 0
+                ? t.menitKeTenggat === null
+                  ? "Dikerjakan pertama. Belum ada tugas yang punya tenggat, jadi urutannya ikut daftarmu."
+                  : `Dikerjakan pertama karena ${t.tenggatLabel}, paling dekat di antara tugasmu.`
+                : `Dikerjakan setelah tugas yang tenggatnya lebih dekat. ${kapital(t.tenggatLabel)}.`,
       });
       cursor += durasi + BREAK_MIN[opts.level];
       sisa -= durasi;
@@ -70,14 +81,14 @@ export function rencanaCadangan(opts: {
     if (sisa > 0) {
       ditunda.push({
         tugas: bagian === 0 ? t.judul : `${t.judul} (sisa ±${sisa} menit)`,
-        alasan: `Tidak muat sebelum jam berhenti ${idTime(opts.jamBerhenti)}; ${t.tenggatLabel}.`,
+        alasan: `Waktunya tidak cukup sebelum jam berhenti ${idTime(opts.jamBerhenti)}. ${kapital(t.tenggatLabel)}.`,
       });
     }
   }
 
   const pesan =
     sesi.length === 0
-      ? "Tidak ada sesi yang muat malam ini. Istirahat dulu, lalu susun ulang besok."
+      ? "Waktunya tidak cukup untuk satu sesi malam ini. Tugasnya bisa disusun lagi besok."
       : opts.level === "tinggi"
         ? "Kerjakan yang paling mendesak dulu, lalu berhenti tepat waktu."
         : "Tugas diurutkan dari tenggat terdekat.";

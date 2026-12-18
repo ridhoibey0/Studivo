@@ -8,9 +8,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Studivo · Rencana belajar sesuai kondisimu",
+  title: "Studivo · Rencana belajar malam dari hasil check-in",
   description:
-    "Studivo menyusun rencana belajar malam dari tenggat tugas dan kondisimu hari itu: jam tidur, stres, dan tes reaksi satu menit.",
+    "Studivo menyusun rencana belajar malam dari tenggat tugas dan check-in singkat: jam tidur, stres, dan tes reaksi.",
 };
 
 export const viewport: Viewport = {

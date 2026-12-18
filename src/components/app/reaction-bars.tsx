@@ -26,7 +26,7 @@ export function ReactionBars({ trials, baselineMs, medianMs }: { trials: number[
           {trials.map((t, i) => (
             <div
               key={i}
-              className={`flex-1 rounded-t-md ${t >= REACTION.slowMs ? "bg-berat" : "bg-blue-500"}`}
+              className={`flex-1 rounded-t-md ${t >= REACTION.slowMs ? "bg-berat" : "bg-iris"}`}
               style={{ height: pct(t) }}
             />
           ))}
@@ -34,7 +34,7 @@ export function ReactionBars({ trials, baselineMs, medianMs }: { trials: number[
       </div>
       <figcaption className="mt-2 flex justify-between text-xs tabular-nums text-ink-2">
         <span>Percobaan 1</span>
-        <span>Oranye = 500 ms atau lebih</span>
+        <span>Oranye: lambat, 500 ms atau lebih</span>
         <span>{trials.length}</span>
       </figcaption>
     </figure>

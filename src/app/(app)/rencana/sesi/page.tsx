@@ -9,6 +9,7 @@ import { bacaSesi } from "@/lib/pola-sesi";
 import { gabungRiwayat } from "@/lib/plan/jeda";
 import { bacaHasil } from "@/lib/plan/hasil";
 import { susunLangkah } from "@/lib/plan/timer";
+import type { AlasanTidak } from "@/lib/plan/umpan";
 import { addDays, formatTanggal } from "@/lib/time";
 import { SessionRunner } from "./session-runner";
 
@@ -59,7 +60,7 @@ async function SesiContent() {
         <div className="card max-w-2xl p-6 sm:p-8">
           <CardTitle icon={<IconList />} tone="amber" title="Rencana ini tidak punya sesi" sub="Semua tugas di rencana tersimpan ditunda." />
           <p className="mt-5 text-[15px] leading-relaxed text-ink-2">
-            Susun ulang dengan jam berhenti yang lebih longgar, atau istirahat malam ini.
+            Susun ulang dengan jam berhenti yang lebih longgar, atau istirahat saja malam ini.
           </p>
           <Pill href="/rencana" variant="secondary" size="lg" className="mt-6">
             Kembali ke rencana
@@ -86,7 +87,7 @@ async function SesiContent() {
         riwayat={gabungRiwayat(await getRiwayatJeda(addDays(today, -13), plan.id))}
         feedback={
           plan.feedback
-            ? { membantu: plan.feedback.membantu, catatan: plan.feedback.catatan, sesiSelesai: plan.feedback.sesiSelesai }
+            ? { membantu: plan.feedback.membantu, catatan: plan.feedback.catatan, alasan: (plan.feedback.alasan as AlasanTidak | null) ?? null, sesiSelesai: plan.feedback.sesiSelesai }
             : null
         }
         rekapServer={
@@ -109,7 +110,7 @@ async function SesiContent() {
 
 function SesiSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Memuat sesi">
+    <div aria-busy="true" aria-label="Memuat timer fokus">
       <Skeleton className="mb-10 h-28 max-w-2xl" />
       <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
         <Skeleton className="h-[480px]" />

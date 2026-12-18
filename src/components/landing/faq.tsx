@@ -6,12 +6,12 @@ const QA = [
     a: "Tidak. Tanda lelah hanya dipakai untuk memilih jenis rencana belajar, dan ambangnya belum diuji secara medis.",
   },
   {
-    q: "Kenapa harus ada tes reaksi?",
-    a: "Jam tidur dan stres kamu isi sendiri, jadi bisa meleset. Tes reaksi menambah satu ukuran yang dibandingkan dengan hasilmu sendiri.",
+    q: "Kenapa ada tes reaksi?",
+    a: "Jam tidur dan stres kamu isi sendiri, jadi bisa meleset. Tes reaksi menambah satu ukuran yang dibandingkan dengan hasilmu sendiri. Tesnya boleh dilewati.",
   },
   {
-    q: "Bagaimana kalau AI gagal atau rencananya aneh?",
-    a: "Server Studivo mengecek setiap rencana. Kalau tetap gagal, kamu dapat rencana cadangan dari tenggat terdekat. Rencana juga bisa kamu ubah sebelum disimpan.",
+    q: "Bagaimana kalau AI gagal atau alasannya aneh?",
+    a: "Jadwalnya tidak bergantung pada AI. Studivo menghitungnya dengan aturan tetap, dan AI hanya menulis alasannya. Kalau AI gagal atau menyebut angka yang tidak ada di jadwal, alasan itu diganti kalimat dari aturan. Rencana juga bisa kamu ubah sebelum disimpan.",
   },
   {
     q: "Bisa dipakai di ponsel?",

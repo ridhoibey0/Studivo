@@ -126,7 +126,7 @@ export function hitungPenyesuaian(s: TimerState, L: Langkah[], now: number, nowM
     ditunda: ditunda.map((l) => ({ no: l.no, tugas: l.tugas })),
     rencana: {
       sesi: sesiBaru,
-      ditunda: ditunda.map((l) => ({ tugas: l.tugas, alasan: `Tidak muat sebelum jam berhenti ${idTime(fromMin(stopMin))}.` })),
+      ditunda: ditunda.map((l) => ({ tugas: l.tugas, alasan: `Waktunya tidak cukup sebelum jam berhenti ${idTime(fromMin(stopMin))}.` })),
       pesan: "Jadwal disesuaikan karena sisa rencana tidak muat sebelum jam berhenti.",
     },
     selesaiLama,

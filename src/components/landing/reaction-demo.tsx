@@ -66,7 +66,7 @@ export function ReactionDemo() {
   const status: Record<Phase, { title: string; hint: string }> = {
     idle: { title: "Ketuk untuk mulai", hint: "Ketuk area gelap saat lingkaran kuning muncul." },
     waiting: { title: "Tunggu…", hint: "Jangan ketuk dulu." },
-    go: { title: "Ketuk!", hint: "" },
+    go: { title: "Ketuk sekarang", hint: "" },
     early: { title: "Terlalu cepat", hint: "Salah mulai, percobaan diulang. Ketuk lagi." },
     between: {
       title: `${last} ms`,
@@ -117,7 +117,7 @@ export function ReactionDemo() {
             <li
               key={i}
               className={`rounded-lg px-1 py-2 text-center text-sm font-semibold tabular-nums ${
-                t === undefined ? "bg-mist text-ink-2" : t >= SLOW_MS ? "bg-red-50 text-red-600" : "bg-blue-50 text-blue-700"
+                t === undefined ? "bg-mist text-ink-2" : t >= SLOW_MS ? "bg-red-50 text-red-600" : "bg-sky text-iris"
               }`}
             >
               {t === undefined ? `#${i + 1}` : `${t} ms`}

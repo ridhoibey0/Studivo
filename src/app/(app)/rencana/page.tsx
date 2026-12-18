@@ -4,10 +4,25 @@ import { Suspense } from "react";
 import { PageHead, Skeleton } from "@/components/app/shell";
 import { IconCheckin, IconTimer } from "@/components/app/icons";
 import { CardTitle, LevelBadge, Pill } from "@/components/ui";
-import { getCheckinOn, getCurrentUser, getLatestPlanFor, getNow, getTimeZone, getToday } from "@/lib/dal";
+import {
+  getCheckinOn,
+  getCurrentUser,
+  getLatestPlanFor,
+  getNow,
+  getRekapSince,
+  getRencanaMalamSebelumnya,
+  getTimeZone,
+  getTugasSaya,
+  getToday,
+} from "@/lib/dal";
 import { BREAK_MIN, jamBerhentiDari, SESSION_LIMIT_MIN } from "@/lib/fatigue";
+import { bacaSesi } from "@/lib/pola-sesi";
+import { tugasTertunda } from "@/lib/plan/bawa";
 import { bacaHasil } from "@/lib/plan/hasil";
-import { formatTanggal, fromMin, localTime, roundUpTo, toMin } from "@/lib/time";
+import { hitungKoreksi } from "@/lib/plan/koreksi";
+import { gabungTertunda } from "@/lib/plan/tersimpan";
+import { penyesuaianDariUmpan } from "@/lib/plan/umpan";
+import { addDays, formatTanggal, fromMin, localDate, localTime, roundUpTo, toMin } from "@/lib/time";
 import { RencanaWorkspace, type SaranJam, type SavedPlan } from "./rencana-workspace";
 
 export const metadata: Metadata = { title: "Rencana belajar · Studivo" };
@@ -58,6 +73,40 @@ async function RencanaContent() {
         tidurMenit: user?.targetTidurMenit ?? 480,
       };
 
+  // Malam sebelumnya: tugas yang tertunda dan umpan balik yang dipakai menyesuaikan malam ini.
+  const lalu = await getRencanaMalamSebelumnya(today, addDays(today, -3));
+  const hLalu = lalu ? bacaHasil(lalu.hasil) : null;
+  const dariMalam =
+    lalu && hLalu && lalu.checkin
+      ? tugasTertunda(
+          {
+            tanggal: lalu.checkin.tanggal,
+            jamSusun: hLalu.jamSekarang,
+            cerita: lalu.ceritaTugas,
+            rencana: hLalu.rencana,
+            tugas: hLalu.tugas,
+            ditundaPenyesuaian: hLalu.penyesuaian.at(-1)?.ditunda ?? [],
+            sesi: bacaSesi(lalu.rekap?.sesi),
+          },
+          today,
+          jamSekarang,
+        )
+      : [];
+  const [tugasSaya, rekap] = await Promise.all([getTugasSaya(), getRekapSince(addDays(today, -30))]);
+  const tertunda = gabungTertunda(dariMalam, tugasSaya, lalu?.checkin?.tanggal ?? null, today, jamSekarang);
+  // Koreksi perkiraan: waktu fokus dari timer dibanding perkiraan, untuk tugas yang selesai 30 hari terakhir.
+  const koreksi = hitungKoreksi(
+    tugasSaya
+      .filter((t) => t.status === "selesai" && t.selesaiPada && localDate(tz, t.selesaiPada) >= addDays(today, -30))
+      .map((t) => ({ judul: t.judul, estimasiMenit: t.estimasiMenit, dari: localDate(tz, t.createdAt), sampai: localDate(tz, t.selesaiPada!) })),
+    rekap.flatMap((r) => {
+      const sesi = bacaSesi(r.sesi);
+      return r.plan.checkin && sesi ? [{ tanggal: r.plan.checkin.tanggal, sesi }] : [];
+    }),
+  );
+  const adaptasi = penyesuaianDariUmpan(lalu?.feedback ?? null, checkin.tingkatLelah);
+  const malamLalu = lalu?.checkin ? formatTanggal(lalu.checkin.tanggal) : null;
+
   let saved: SavedPlan | null = null;
   const h = plan ? bacaHasil(plan.hasil) : null;
   if (plan && h) {
@@ -72,6 +121,7 @@ async function RencanaContent() {
       diubah: h.diubah,
       dibuat: localTime(tz, plan.createdAt).replace(":", "."),
       membantu: plan.feedback?.membantu ?? null,
+      dariUmpan: h.dariUmpan,
     };
   }
 
@@ -97,7 +147,12 @@ async function RencanaContent() {
         batasSesi={batas}
         saran={saran}
         jamSekarang={jamSekarang}
+        hariIni={today}
         saved={saved}
+        tertunda={tertunda}
+        malamLalu={malamLalu}
+        adaptasi={adaptasi}
+        koreksi={koreksi}
       />
     </>
   );

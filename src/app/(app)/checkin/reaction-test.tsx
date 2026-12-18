@@ -101,12 +101,12 @@ export function ReactionTest({
         <h2 className="mt-6 text-2xl font-extrabold tracking-tight sm:text-3xl">Ketuk saat lingkaran kuning muncul</h2>
         <ol className="mt-5 space-y-3 text-[15px] leading-relaxed">
           {[
-            "Kotak gelap muncul. Tunggu sampai lingkaran kuning tampil, biasanya 2 sampai 4 detik.",
+            "Kotak gelap muncul. Tunggu sampai lingkaran kuning tampil, antara 1,5 dan 4 detik.",
             "Begitu lingkaran tampil, ketuk kotaknya, klik, atau tekan spasi secepat mungkin.",
             `${REACTION.practice} percobaan pertama hanya latihan dan tidak dicatat.`,
           ].map((t, i) => (
             <li key={i} className="flex gap-3">
-              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-blue-50 text-sm font-bold text-blue-700">
+              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-sky text-sm font-bold text-iris">
                 {i + 1}
               </span>
               <span>{t}</span>
@@ -140,7 +140,7 @@ export function ReactionTest({
   const latihanKe = REACTION.practice - latihan + (phase === "between" ? 0 : 1);
   const label: Record<Exclude<Phase, "intro">, string> = {
     waiting: "Tunggu…",
-    go: "Ketuk!",
+    go: "Ketuk sekarang",
     early: "Terlalu cepat",
     between: `${terakhir} ms`,
     done: "Selesai",
@@ -216,7 +216,7 @@ export function ReactionTest({
         </p>
         {phase !== "done" && (
           <button type="button" onClick={cancel} className={btn("ghost", "sm")}>
-            Batalkan
+            Batalkan tes
           </button>
         )}
       </div>

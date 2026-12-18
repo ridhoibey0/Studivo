@@ -36,7 +36,7 @@ export const CHECKIN_SEGAR: SampleCheckin = {
   selisihPct: -2,
   poin: 0,
   level: "rendah",
-  alasan: "Tidur, stres, dan reaksimu masih dalam batas biasamu.",
+  alasan: "Tidur, stres, dan waktu reaksimu masih dalam rentang biasamu.",
 };
 
 export const CHECKIN_LELAH: SampleCheckin = {
@@ -56,7 +56,7 @@ const segarSesiAwal: PlanItem[] = [
     tugas: "Kuis Statistika: ulang materi",
     mulai: "19:30",
     selesai: "20:20",
-    alasan: "Kuis besok pagi, jadi dikerjakan saat kamu paling segar.",
+    alasan: "Kuis besok pagi, jadi dikerjakan paling awal.",
   },
   { kind: "jeda", mulai: "20:20", selesai: "20:25", label: "Jeda, jauh dari layar" },
   {
@@ -121,7 +121,7 @@ export const SAMPLE_PLANS: Record<
       },
     ],
     ditunda: [],
-    pesan: "Kondisimu baik. Ketiga tugas dapat bagian, dan kamu selesai 30 menit sebelum jam berhenti.",
+    pesan: "Ketiga tugas dapat jadwal, dan sesi terakhir selesai 30 menit sebelum jam berhenti.",
   },
   "segar-cukup": {
     jamBerhenti: "22:30",
@@ -136,7 +136,7 @@ export const SAMPLE_PLANS: Record<
       },
     ],
     ditunda: [
-      { tugas: "Rangkuman Sejarah bab 4", alasan: "Mode cukup aktif. Tenggatnya Senin depan, lebih dari 24 jam lagi." },
+      { tugas: "Rangkuman Sejarah bab 4", alasan: "Mode cukup menyala. Tenggatnya Senin depan, lebih dari 24 jam lagi." },
     ],
     pesan: "Hanya tugas bertenggat dalam 24 jam yang dijadwalkan malam ini.",
   },
@@ -144,7 +144,7 @@ export const SAMPLE_PLANS: Record<
     jamBerhenti: "22:00",
     items: lelahSesi,
     ditunda: [
-      { tugas: "Rangkuman Sejarah bab 4", alasan: "Tidak muat sebelum jam berhenti 22.00, dan tenggatnya masih Senin depan." },
+      { tugas: "Rangkuman Sejarah bab 4", alasan: "Waktunya tidak cukup sebelum jam berhenti 22.00. Tenggatnya masih Senin depan." },
     ],
     pesan: "Kuis dan laporan dulu. Rangkuman bisa menunggu.",
   },
@@ -152,9 +152,9 @@ export const SAMPLE_PLANS: Record<
     jamBerhenti: "22:00",
     items: lelahSesi,
     ditunda: [
-      { tugas: "Rangkuman Sejarah bab 4", alasan: "Mode cukup aktif. Tenggatnya Senin depan, lebih dari 24 jam lagi." },
+      { tugas: "Rangkuman Sejarah bab 4", alasan: "Mode cukup menyala. Tenggatnya Senin depan, lebih dari 24 jam lagi." },
     ],
-    pesan: "Cukup selesaikan yang utama malam ini, lalu tidur.",
+    pesan: "Selesaikan yang utama malam ini, lalu tidur.",
   },
 };
 

@@ -88,11 +88,73 @@ export async function getLatestPlanFor(checkinId: string) {
   });
 }
 
+/**
+ * Rencana terakhir dari malam sebelum `hariIni` (paling jauh 3 hari ke belakang), dengan umpan balik
+ * dan rekap timernya. Dipakai untuk membawa tugas yang tertunda dan menyesuaikan rencana malam ini.
+ */
+export async function getRencanaMalamSebelumnya(hariIni: string, sejak: string) {
+  return prisma.plan.findFirst({
+    where: await whereUser({ checkin: { tanggal: { lt: hariIni, gte: sejak } } }),
+    orderBy: [{ checkin: { tanggal: "desc" } }, { createdAt: "desc" }],
+    include: {
+      feedback: { select: { membantu: true, alasan: true } },
+      rekap: { select: { sesi: true } },
+      checkin: { select: { tanggal: true } },
+    },
+  });
+}
+
 /** Rencana milik pengguna yang sedang login. Null jika id milik orang lain. */
 export async function getOwnPlan(id: string) {
   return prisma.plan.findFirst({
     where: await whereUser({ id }),
-    include: { feedback: true, rekap: true, checkin: { select: { tingkatLelah: true } } },
+    include: { feedback: true, rekap: true, checkin: { select: { tingkatLelah: true, tanggal: true } } },
+  });
+}
+
+const KOLOM_TUGAS = {
+  id: true,
+  judul: true,
+  tenggatTanggal: true,
+  tenggatJam: true,
+  estimasiMenit: true,
+  sisaMenit: true,
+  dahulukan: true,
+  status: true,
+  tanggalRencana: true,
+  selesaiPada: true,
+  dataContoh: true,
+  createdAt: true,
+} as const;
+
+/**
+ * Tugas yang masih aktif, ditambah tugas bertenggat di rentang tanggal dan tugas yang selesai sejak
+ * `selesaiSejak` (supaya yang salah ditandai selesai masih bisa diaktifkan lagi).
+ */
+export async function getTugasSaya(rentang?: { dari: string; sampai: string; selesaiSejak: Date }) {
+  return prisma.tugas.findMany({
+    where: await whereUser(
+      rentang
+        ? {
+            OR: [
+              { status: "aktif" as const },
+              { tenggatTanggal: { gte: rentang.dari, lte: rentang.sampai } },
+              { selesaiPada: { gte: rentang.selesaiSejak } },
+            ],
+          }
+        : {},
+    ),
+    orderBy: [{ tenggatTanggal: { sort: "asc", nulls: "last" } }, { tenggatJam: "asc" }, { createdAt: "asc" }],
+    select: KOLOM_TUGAS,
+  });
+}
+
+/** Rencana terakhir per malam dalam rentang tanggal check-in, beserta catatan sesi dari timer. */
+export async function getRencanaRentang(dari: string, sampai: string) {
+  return prisma.plan.findMany({
+    where: await whereUser({ checkin: { tanggal: { gte: dari, lte: sampai } } }),
+    orderBy: { createdAt: "desc" },
+    select: { jamBerhenti: true, hasil: true, rekap: { select: { sesi: true } }, checkin: { select: { tanggal: true } } },
   });
 }
 
@@ -109,6 +171,14 @@ export async function countPlanRequestsSince(since: Date) {
   return prisma.planRequest.count({ where: await whereUser({ createdAt: { gte: since } }) });
 }
 
+export async function countChatRequestsSince(since: Date) {
+  return prisma.chatRequest.count({ where: await whereUser({ createdAt: { gte: since } }) });
+}
+
+export async function catatChatRequest() {
+  return prisma.chatRequest.create({ data: await whereUser(), select: { id: true } });
+}
+
 export async function oldestPlanRequestSince(since: Date) {
   return prisma.planRequest.findFirst({
     where: await whereUser({ createdAt: { gte: since } }),
@@ -119,13 +189,13 @@ export async function oldestPlanRequestSince(since: Date) {
 
 /** Jumlah data milik pengguna, untuk halaman pengaturan. */
 export async function getDataCounts() {
-  const where = await whereUser();
-  const [checkin, rencana, umpanBalik] = await Promise.all([
-    prisma.checkin.count({ where }),
-    prisma.plan.count({ where }),
-    prisma.feedback.count({ where }),
+  const [checkin, rencana, umpanBalik, tugas] = await Promise.all([
+    prisma.checkin.count({ where: await whereUser() }),
+    prisma.plan.count({ where: await whereUser() }),
+    prisma.feedback.count({ where: await whereUser() }),
+    prisma.tugas.count({ where: await whereUser() }),
   ]);
-  return { checkin, rencana, umpanBalik };
+  return { checkin, rencana, umpanBalik, tugas };
 }
 /** Rekap timer untuk rencana dari check-in sejak tanggal tertentu (YYYY-MM-DD). */
 export async function getRekapSince(sejak: string) {

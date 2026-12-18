@@ -28,7 +28,7 @@ export function ClosingCta() {
 }
 
 const LINKS = [
-  { href: "/tentang", label: "Tentang hasil ini" },
+  { href: "/tentang", label: "Tentang Studivo" },
   { href: "/tentang#privasi", label: "Privasi" },
   { href: "/masuk", label: "Masuk" },
   { href: "/masuk?daftar=1", label: "Buat akun" },

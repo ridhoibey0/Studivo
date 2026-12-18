@@ -57,7 +57,7 @@ export function SesiCard({ malam, contoh }: { malam: MalamSesi[]; contoh: boolea
         <>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-2">
             Saat kamu memakai timer, Studivo mencatat tiap sesi: jam mulai, menit fokus, dan apakah tuntas. Dari situ
-            terlihat jam belajar yang paling sering berhasil dan estimasi yang perlu diubah.
+            terlihat jam mulai yang paling sering tuntas dan perkiraan durasi yang perlu diubah.
           </p>
           <Pill href="/rencana/sesi" variant="secondary" className="mt-4">
             Buka timer

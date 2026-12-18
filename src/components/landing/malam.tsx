@@ -3,9 +3,9 @@ import { WRAP } from "./section-head";
 // Jam contoh, disamakan dengan rencana di hero (sesi pertama 19.30, berhenti 22.00).
 const LANGKAH = [
   { jam: "19.15", judul: "Check-in", isi: "Isi jam tidur, stres, dan waktu layar, lalu tes reaksi 8 ketukan. Sekitar 1 menit." },
-  { jam: "19.20", judul: "Tulis tugasmu", isi: "AI menyusun sesi dan jeda, lalu server Studivo mengecek hasilnya." },
+  { jam: "19.20", judul: "Tulis tugasmu", isi: "Studivo menghitung sesi dan jeda sampai jam berhenti, lalu AI menjelaskan urutannya." },
   { jam: "19.30", judul: "Sesi pertama", isi: "Timer berjalan. Saat jeda, Studivo menyarankan kegiatan tanpa layar." },
-  { jam: "22.00", judul: "Jam berhenti", isi: "Nilai rencananya, lalu tidur. Hasilnya muncul di dashboard.", berhenti: true },
+  { jam: "22.00", judul: "Jam berhenti", isi: "Nilai rencana malam ini, lalu tidur. Hasilnya tercatat di Riwayat.", berhenti: true },
 ];
 
 export function Malam() {
@@ -47,7 +47,7 @@ export function Malam() {
               </li>
             ))}
           </ol>
-          <p className="mt-6 text-sm text-ink-2">Jam di atas contoh. Jam berhentimu kamu tentukan sendiri.</p>
+          <p className="mt-6 text-sm text-ink-2">Jam di atas hanya contoh. Jam berhenti kamu tentukan sendiri.</p>
         </div>
       </div>
     </section>

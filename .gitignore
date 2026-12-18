@@ -42,3 +42,12 @@ next-env.d.ts
 
 !.env.example
 /src/generated/
+
+# dokumen internal, tidak di-commit
+/docs/
+/reference/
+/anti-slop/
+/PRD Studivo.md
+/.agents/
+/.claude/
+/skills-lock.json

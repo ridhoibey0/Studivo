@@ -20,6 +20,11 @@ enum SumberRencana {
   cadangan
 }
 
+enum StatusTugas {
+  aktif
+  selesai
+}
+
 model User {
   id           String   @id @default(cuid())
   email        String   @unique
@@ -35,8 +40,10 @@ model User {
   checkins     Checkin[]
   plans        Plan[]
   planRequests PlanRequest[]
+  chatRequests ChatRequest[]
   feedbacks    Feedback[]
   rekapSesi    RekapSesi[]
+  tugas        Tugas[]
 
   @@map("users")
 }
@@ -103,6 +110,19 @@ model PlanRequest {
   @@map("plan_requests")
 }
 
+/// Satu baris per pesan chat yang dikirim ke AI, hanya untuk membatasi jumlah per jam.
+/// Isi percakapan tidak disimpan.
+model ChatRequest {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  createdAt DateTime @default(now()) @map("waktu_dibuat")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("chat_requests")
+}
+
 /// Umpan balik setelah menjalankan sesi: apakah rencananya membantu. Satu per rencana.
 model Feedback {
   id          String   @id @default(cuid())
@@ -111,6 +131,8 @@ model Feedback {
   membantu    Boolean
   /// Catatan opsional, maksimal 280 karakter. Tidak dikirim ke AI.
   catatan     String?
+  /// Alasan saat tidak membantu: terlalu_panjang, terlalu_pendek, urutan, terlalu_banyak. Lihat lib/plan/umpan.ts.
+  alasan      String?
   sesiSelesai Int      @map("sesi_selesai")
   sesiTotal   Int      @map("sesi_total")
   dataContoh  Boolean  @default(false) @map("data_contoh")
@@ -150,4 +172,32 @@ model RekapSesi {
 
   @@index([userId, createdAt])
   @@map("rekap_sesi")
+}
+
+/// Tugas yang hidup lintas malam. Dibuat saat rencana disimpan atau ditambah dari Kalender,
+/// sisanya diperbarui saat malam selesai (rekap timer).
+model Tugas {
+  id             String      @id @default(cuid())
+  userId         String      @map("user_id")
+  judul          String
+  /// Tanggal tenggat YYYY-MM-DD dan jam HH:MM di zona waktu pengguna. Null = tanpa tenggat.
+  tenggatTanggal String?     @map("tenggat_tanggal")
+  tenggatJam     String?     @map("tenggat_jam")
+  estimasiMenit  Int         @map("estimasi_menit")
+  /// Perkiraan menit yang belum dikerjakan.
+  sisaMenit      Int         @map("sisa_menit")
+  dahulukan      Boolean     @default(false)
+  status         StatusTugas @default(aktif)
+  /// Tanggal malam terakhir tugas ini masuk rencana. Null = belum pernah dijadwalkan.
+  tanggalRencana String?     @map("tanggal_rencana")
+  selesaiPada    DateTime?   @map("waktu_selesai")
+  dataContoh     Boolean     @default(false) @map("data_contoh")
+  createdAt      DateTime    @default(now()) @map("waktu_dibuat")
+  updatedAt      DateTime    @updatedAt @map("waktu_diubah")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([userId, tenggatTanggal])
+  @@map("tugas")
 }

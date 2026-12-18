@@ -2,8 +2,8 @@ import { SectionHead, WRAP } from "./section-head";
 
 const BARIS = [
   { judul: "Yang disimpan", isi: "Akunmu (password dalam bentuk hash), isian check-in, tugas, rencana, dan rekap timer." },
-  { judul: "Yang dikirim ke AI", isi: "Jenis rencana, jam, dan teks tugasmu. Nama dan email tidak ikut dikirim." },
-  { judul: "Yang tidak dilakukan", isi: "Studivo tidak memakai kamera atau jam pintar, dan tidak memberi diagnosis medis." },
+  { judul: "Yang dikirim ke AI", isi: "Jenis rencana, jam, dan jadwal yang sudah dihitung. Kalau kamu memakai asisten chat, pesanmu dan daftar tugas aktif juga dikirim. Nama dan email tidak ikut." },
+  { judul: "Yang tidak dilakukan", isi: "Studivo tidak memakai kamera atau smartwatch, dan tidak memberi diagnosis medis." },
 ];
 
 export function Privacy() {

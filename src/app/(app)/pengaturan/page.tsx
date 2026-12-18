@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
-import { IconCheck, IconCheckin, IconRencana, IconShield, IconUser } from "@/components/app/icons";
+import { IconCheck, IconCheckin, IconKalender, IconRencana, IconShield, IconUser } from "@/components/app/icons";
 import { PageHead, Skeleton } from "@/components/app/shell";
 import { Alert, CardTitle, IconChip, btn, type Tone } from "@/components/ui";
 import { countRiwayatJeda, getCurrentUser, getDataCounts, getTimeZone } from "@/lib/dal";
@@ -30,6 +30,7 @@ async function PengaturanContent() {
     { label: "Check-in", n: jumlah.checkin, icon: <IconCheckin />, tone: "blue" },
     { label: "Rencana", n: jumlah.rencana, icon: <IconRencana />, tone: "violet" },
     { label: "Umpan balik", n: jumlah.umpanBalik, icon: <IconCheck />, tone: "green" },
+    { label: "Tugas", n: jumlah.tugas, icon: <IconKalender />, tone: "amber" },
   ];
 
   return (
@@ -60,7 +61,7 @@ async function PengaturanContent() {
 
       <section aria-labelledby="data-judul" className="card p-6 md:col-span-2">
         <CardTitle id="data-judul" icon={<IconShield />} tone="teal" title="Data yang tersimpan" sub="Semua milik akun ini" />
-        <dl className="mt-5 grid grid-cols-1 gap-3 min-[420px]:grid-cols-3">
+        <dl className="mt-5 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
           {data.map((x) => (
             <div key={x.label} className="flex items-center gap-3 rounded-xl border border-line p-3.5">
               <IconChip tone={x.tone} size="sm">
@@ -74,7 +75,7 @@ async function PengaturanContent() {
           ))}
         </dl>
         <p className="mt-4 text-sm leading-relaxed text-ink-2">
-          Penyedia AI hanya menerima cerita tugas, jam, dan jenis rencanamu. Nama dan email tidak ikut dikirim.{" "}
+          Penyedia AI hanya menerima jadwal tugas yang sudah dihitung, jam, dan jenis rencanamu. Nama dan email tidak ikut dikirim.{" "}
           <Link href="/tentang#privasi" className="font-medium text-iris underline-offset-2 hover:underline">
             Rincian privasi
           </Link>
@@ -83,16 +84,26 @@ async function PengaturanContent() {
           <div>
             <p className="text-sm font-semibold">Unduh datamu</p>
             <p className="mt-0.5 text-[13px] leading-relaxed text-ink-2">
-              File CSV, satu baris per hari check-in. Bisa dibuka di Excel atau Google Sheets.
+              File CSV: satu baris per hari check-in, dan satu file terpisah untuk daftar tugas. Bisa dibuka di Excel atau Google Sheets.
             </p>
           </div>
-          {jumlah.checkin > 0 ? (
-            <a href="/pengaturan/unduh" download className={btn("secondary", "md", "shrink-0")}>
-              <IconDownload />
-              Unduh CSV
-            </a>
+          {jumlah.checkin > 0 || jumlah.tugas > 0 ? (
+            <div className="flex shrink-0 flex-wrap gap-2">
+              {jumlah.checkin > 0 && (
+                <a href="/pengaturan/unduh" download className={btn("secondary", "md")}>
+                  <IconDownload />
+                  Unduh check-in
+                </a>
+              )}
+              {jumlah.tugas > 0 && (
+                <a href="/pengaturan/unduh/tugas" download className={btn("secondary", "md")}>
+                  <IconDownload />
+                  Unduh tugas
+                </a>
+              )}
+            </div>
           ) : (
-            <p className="text-[13px] text-ink-2">Belum ada check-in untuk diunduh.</p>
+            <p className="text-[13px] text-ink-2">Belum ada check-in atau tugas untuk diunduh.</p>
           )}
         </div>
         <RiwayatJeda jumlah={riwayatJeda} isDemo={user.isDemo} />

@@ -18,9 +18,9 @@ export type AuthState = {
 const email = z.string().trim().toLowerCase().email("Format email belum benar.").max(120);
 
 const DaftarSchema = z.object({
-  nama: z.string().trim().min(1, "Isi nama panggilanmu.").max(60, "Maksimal 60 karakter."),
+  nama: z.string().trim().min(1, "Isi nama panggilanmu.").max(60, "Nama maksimal 60 karakter."),
   email,
-  password: z.string().min(8, "Minimal 8 karakter.").max(72, "Maksimal 72 karakter."),
+  password: z.string().min(8, "Password minimal 8 karakter.").max(72, "Password maksimal 72 karakter."),
 });
 
 const MasukSchema = z.object({
@@ -46,7 +46,7 @@ export async function daftar(_: AuthState, form: FormData): Promise<AuthState> {
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error), values };
 
   const ada = await prisma.user.findUnique({ where: { email: parsed.data.email }, select: { id: true } });
-  if (ada) return { fieldErrors: { email: "Email ini sudah terdaftar. Coba masuk." }, values };
+  if (ada) return { fieldErrors: { email: "Email ini sudah terdaftar. Masuk lewat tab Masuk." }, values };
 
   const user = await prisma.user.create({
     data: {
@@ -67,7 +67,7 @@ export async function masuk(_: AuthState, form: FormData): Promise<AuthState> {
   const user = await prisma.user.findUnique({ where: { email: parsed.data.email } });
   // Pesan sama untuk email tidak ada dan password salah, supaya tidak membocorkan email terdaftar.
   const cocok = user && !user.isDemo && (await bcrypt.compare(parsed.data.password, user.passwordHash));
-  if (!user || !cocok) return { error: "Email atau password salah.", values };
+  if (!user || !cocok) return { error: "Email atau password salah. Cek lagi, lalu coba masuk.", values };
 
   await createSession({ userId: user.id, isDemo: false });
   redirect(tujuanAman(form.get("next")));

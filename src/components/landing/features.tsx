@@ -18,12 +18,12 @@ const LAIN = [
     isi: "Isi jam bangun besok, Studivo menyarankan jam berhenti supaya kamu tetap tidur 7 jam.",
   },
   {
-    judul: "Dashboard 7 hari",
-    isi: "Grafik tidur, stres, dan reaksi, plus pola yang perlu kamu perhatikan.",
+    judul: "Riwayat 7 hari",
+    isi: "Grafik tidur, stres, reaksi, dan waktu layar, plus pola yang terbaca dari minggu ini.",
   },
   {
     judul: "Unduh atau hapus datamu",
-    isi: "Unduh sebagai CSV atau hapus semuanya dari pengaturan.",
+    isi: "Unduh semua datamu sebagai CSV, atau hapus akun beserta datanya, dari Pengaturan.",
   },
 ];
 
@@ -42,10 +42,10 @@ export function Features() {
               <IconCoffee className="size-4" />
               Timer sesi dan jeda
             </p>
-            <h3 className="mt-2 text-2xl font-extrabold tracking-tight">Jeda yang ikut kondisimu</h3>
+            <h3 className="mt-2 text-2xl font-extrabold tracking-tight">Jeda yang ikut hasil check-in</h3>
             <p className="mt-3 text-[15px] leading-relaxed text-ink-2">
               Panjang jeda {BREAK_MIN.rendah}, {BREAK_MIN.sedang}, atau {BREAK_MIN.tinggi} menit sesuai jenis rencana.
-              Isinya Studivo pilih dari kondisimu, seperti di tabel ini.
+              Isinya dipilih dari check-in malam itu, dengan aturan di tabel ini.
             </p>
           </div>
           <div className="overflow-hidden rounded-xl border border-line bg-white">

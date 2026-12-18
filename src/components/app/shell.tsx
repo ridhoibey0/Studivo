@@ -1,10 +1,12 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { keluar } from "@/app/masuk/actions";
-import { Alert, Logo, initials } from "@/components/ui";
+import { Logo, initials } from "@/components/ui";
 import { getCurrentUser } from "@/lib/dal";
-import { IconAlert, IconGear, IconKeluar } from "./icons";
-import { BottomNav, Jam, SideNav } from "./nav-links";
+import { Asisten } from "./asisten";
+import { IconGear, IconKeluar } from "./icons";
+import { BottomNav, Jam, SideNav, SideTentang } from "./nav-links";
 import { TzSync } from "./tz-sync";
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -23,7 +25,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="flex-1 overflow-y-auto pt-3">
           <SideNav />
         </div>
-        <form action={keluar} className="border-t border-line p-3">
+        <div className="space-y-0.5 border-t border-line p-3">
+          <SideTentang />
+          <form action={keluar}>
           <button
             type="submit"
             className="flex h-12 w-full items-center gap-3 rounded-xl px-3.5 text-[15px] font-medium text-ink-2 transition-colors hover:bg-mist hover:text-ink"
@@ -31,7 +35,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             <IconKeluar className="size-5" />
             Keluar
           </button>
-        </form>
+          </form>
+        </div>
       </aside>
 
       <div className="lg:pl-64">
@@ -48,14 +53,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Suspense>
           </div>
         </header>
-        <Suspense fallback={null}>
-          <DemoBanner />
-        </Suspense>
         <main id="isi" className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-6 md:pt-8 lg:px-8 lg:pb-16">
           {children}
         </main>
       </div>
       <BottomNav />
+      <Asisten />
     </>
   );
 }
@@ -64,6 +67,15 @@ async function UserArea() {
   const user = await getCurrentUser();
   return (
     <div className="flex items-center gap-1.5">
+      {user.isDemo && (
+        <span
+          title="Tujuh hari sebelum hari ini berisi data contoh. Check-in dan rencana hari ini bisa kamu isi sendiri."
+          className="mr-1 hidden h-8 items-center gap-1.5 rounded-full border border-line bg-white px-3 text-xs font-semibold text-ink sm:inline-flex"
+        >
+          <Image src="/stiker/ikon-bintang.webp" alt="" width={71} height={71} className="size-4" />
+          Data contoh
+        </span>
+      )}
       <Link
         href="/pengaturan"
         title="Pengaturan"
@@ -98,18 +110,6 @@ async function UserArea() {
           <span className="sr-only">Keluar</span>
         </button>
       </form>
-    </div>
-  );
-}
-
-async function DemoBanner() {
-  const user = await getCurrentUser();
-  if (!user.isDemo) return null;
-  return (
-    <div className="mx-auto mt-4 max-w-6xl px-4 sm:px-6 lg:px-8">
-      <Alert tone="amber" icon={<IconAlert className="size-[18px]" />} title="Akun demo:">
-        data 7 hari sebelum hari ini adalah data contoh. Check-in dan rencana hari ini bisa kamu isi sendiri.
-      </Alert>
     </div>
   );
 }

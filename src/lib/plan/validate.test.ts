@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { describe, it } from "node:test";
-import { rencanaCadangan } from "./fallback";
+import { jadwalkan } from "./fallback";
 import { checkRencana } from "./validate";
 
 const ctx = { batasSesi: 35, jamSekarang: "20:00", jamBerhenti: "22:30" };
@@ -55,7 +55,7 @@ describe("rencana cadangan selalu lolos pemeriksaan", () => {
   for (const k of kasus) {
     for (const modeCukup of [false, true]) {
       it(`${k.jamSekarang} sampai ${k.jamBerhenti}, ${k.level}, mode cukup ${modeCukup}`, () => {
-        const r = rencanaCadangan({ cerita, hariIni: "2026-12-12", jamSekarang: k.jamSekarang, jamBerhenti: k.jamBerhenti, level: k.level, batasSesi: k.batas, modeCukup });
+        const r = jadwalkan({ cerita, hariIni: "2026-12-12", jamSekarang: k.jamSekarang, jamBerhenti: k.jamBerhenti, level: k.level, batasSesi: k.batas, modeCukup });
         const cek = checkRencana(r, { batasSesi: k.batas, jamSekarang: k.jamSekarang, jamBerhenti: k.jamBerhenti });
         assert.ok(cek.ok, cek.ok ? "" : cek.masalah.join(" | "));
         // Tidak ada tugas yang hilang: setiap tugas ada di sesi atau di daftar ditunda.

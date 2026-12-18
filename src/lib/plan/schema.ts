@@ -1,14 +1,15 @@
 import { z } from "zod";
 import { TIME_RE } from "@/lib/time";
+import type { TugasDaftar } from "./tugas";
 
 // Bentuk balasan yang diminta dari AI (PRD bagian "Cara kerja AI").
 // Dipakai juga untuk rencana cadangan dan rencana yang diedit pengguna.
 
-const teks = (max: number) => z.string().trim().min(1, "Tidak boleh kosong").max(max);
+const teks = (max: number) => z.string().trim().min(1, "Tidak boleh kosong.").max(max);
 
 export const SesiSchema = z.object({
   tugas: teks(120),
-  mulai: z.string().regex(TIME_RE, "Format jam harus HH:MM"),
+  mulai: z.string().regex(TIME_RE, "Jam harus ditulis HH:MM."),
   durasi_menit: z.number().int(),
   alasan: teks(240),
 });
@@ -41,4 +42,8 @@ export type DrafRencana = {
   modeCukup: boolean;
   ceritaTugas: string;
   batasSesi: number;
+  /** Daftar tugas yang dicek pengguna sebelum jadwal disusun. */
+  tugas: TugasDaftar[];
+  /** Alasan umpan balik yang dipakai menyesuaikan rencana ini. */
+  dariUmpan: string | null;
 };

@@ -49,7 +49,7 @@ export function PanduMata({ onSelesai }: { onSelesai: () => void }) {
   if (!s.jalan) {
     return (
       <button type="button" onClick={() => setS({ ...AWAL, jalan: true })} className={btn("secondary", "md")}>
-        Pandu aku, {PUTARAN} × {DETIK} detik
+        Mulai panduan, {PUTARAN} × {DETIK} detik
       </button>
     );
   }

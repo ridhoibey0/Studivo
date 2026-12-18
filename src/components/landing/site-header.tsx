@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { Logo, Pill } from "@/components/ui";
+import { MenuPonsel } from "./menu-ponsel";
 
-// Urutan sama dengan urutan bagian di halaman.
-const NAV = [
+// Mengikuti wireframe dan showcase. Empat pertama bagian di halaman depan, Tentang halaman sendiri.
+export const NAV = [
+  { href: "/#fitur-utama", label: "Fitur" },
   { href: "/#cara-kerja", label: "Cara kerja" },
-  { href: "/#contoh", label: "Contoh rencana" },
-  { href: "/#aturan", label: "Aturan lelah" },
-  { href: "/#fitur", label: "Fitur" },
-  { href: "/#tanya", label: "Tanya jawab" },
+  { href: "/#demo", label: "Demo" },
+  { href: "/#tanya", label: "FAQ" },
+  { href: "/tentang", label: "Tentang" },
 ];
 
 export function SiteHeader() {
@@ -17,13 +18,13 @@ export function SiteHeader() {
         <Link href="/" aria-label="Studivo, beranda" className="inline-flex min-h-11 shrink-0 items-center">
           <Logo />
         </Link>
-        <nav aria-label="Bagian halaman" className="hidden lg:block">
+        <nav aria-label="Menu utama" className="hidden lg:block">
           <ul className="flex items-center gap-1">
             {NAV.map((n) => (
               <li key={n.href}>
                 <Link
                   href={n.href}
-                  className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-ink-2 transition-colors hover:bg-mist hover:text-ink"
+                  className="inline-flex min-h-11 items-center rounded-lg px-3 text-[15px] font-medium text-ink-2 transition-colors hover:bg-mist hover:text-ink"
                 >
                   {n.label}
                 </Link>
@@ -32,14 +33,8 @@ export function SiteHeader() {
           </ul>
         </nav>
         <div className="flex items-center gap-2">
-          <span className="hidden sm:contents">
-            <Pill href="/masuk" variant="secondary">
-              Masuk
-            </Pill>
-          </span>
-          <Pill href="/masuk?daftar=1">
-            Buat akun
-          </Pill>
+          <Pill href="/masuk">Masuk</Pill>
+          <MenuPonsel items={NAV} />
         </div>
       </div>
     </header>

@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { IconBrain, IconCoffee, IconRencana } from "@/components/app/icons";
-import { Alert, CardTitle, LevelBadge, SampleTag } from "@/components/ui";
+import { Alert, CardTitle, LevelBadge, Pill, SampleTag } from "@/components/ui";
 import { SESSION_LIMIT_MIN, formatHours } from "@/lib/fatigue";
 import { BASELINE_MS, CHECKIN_LELAH, CHECKIN_SEGAR, SAMPLE_PLANS, SAMPLE_STORY, durationMin, idTime, type SamplePlan } from "@/lib/sample-plans";
 import { SectionHead, WRAP } from "./section-head";
@@ -27,10 +27,10 @@ export function ComparePlans() {
   }
 
   return (
-    <section id="contoh" aria-labelledby="contoh-judul" className="scroll-mt-20 border-y border-line bg-white py-20 md:py-24">
+    <section id="demo" aria-labelledby="contoh-judul" className="scroll-mt-20 border-y border-line bg-white py-20 md:py-24">
       <div className={WRAP}>
-        <SectionHead id="contoh-judul" title="Tugas yang sama, dua kondisi berbeda">
-          Ganti kondisinya dan lihat rencananya berubah. Semua angka di sini data contoh.
+        <SectionHead id="contoh-judul" title="Tugas yang sama, hasil check-in berbeda">
+          Ganti hasil check-in-nya dan lihat rencananya berubah. Semua angka di sini data contoh.
         </SectionHead>
 
         <figure className="mt-8 rounded-2xl border border-line bg-bg p-5">
@@ -40,7 +40,7 @@ export function ComparePlans() {
 
         {/* Kontrol */}
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div role="radiogroup" aria-label="Kondisi saat check-in" className="inline-flex rounded-xl bg-mist p-1">
+          <div role="radiogroup" aria-label="Contoh hasil check-in" className="inline-flex rounded-xl bg-mist p-1">
             {(["segar", "lelah"] as const).map((k) => (
               <button
                 key={k}
@@ -52,14 +52,14 @@ export function ComparePlans() {
                   kondisi === k ? "bg-white text-ink shadow-sm" : "text-ink-2 hover:text-ink"
                 }`}
               >
-                {k === "segar" ? "Kondisi segar" : "Kondisi lelah"}
+                {k === "segar" ? "Tanpa tanda lelah" : "Tiga tanda lelah"}
               </button>
             ))}
           </div>
 
           <div className="flex items-center justify-between gap-3 rounded-xl border border-line pl-4 pr-1">
             <label htmlFor={switchId} className="text-sm font-semibold">
-              Cukup untuk malam ini
+              Mode cukup
             </label>
             <button
               id={switchId}
@@ -86,7 +86,7 @@ export function ComparePlans() {
 
         <div aria-live="polite">
           {kondisi === "lelah" && autoNote && cukup && (
-            <Alert tone="amber" className="mt-4" title="Dinyalakan otomatis:">
+            <Alert tone="amber" className="mt-4" title="Mode cukup menyala otomatis:">
               rencana paling ringan disarankan, jadi hanya tugas bertenggat dalam 24 jam yang dijadwalkan. Kamu boleh mematikannya.
             </Alert>
           )}
@@ -138,6 +138,15 @@ export function ComparePlans() {
             </div>
           </div>
         </div>
+
+        <div className="mt-8 flex flex-col gap-3 rounded-2xl border border-line bg-bg p-5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-[15px] text-ink">
+            Mau coba alurnya sendiri? Akun demo berisi data contoh 7 hari, dan check-in malam ini masih kosong untuk kamu isi.
+          </p>
+          <Pill href="/masuk?demo=1" variant="secondary" className="shrink-0">
+            Coba akun demo
+          </Pill>
+        </div>
       </div>
     </section>
   );
@@ -153,7 +162,7 @@ function Timeline({ plan }: { plan: SamplePlan }) {
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline justify-between gap-3">
                 <p className="text-sm font-semibold">{it.tugas}</p>
-                <span className="shrink-0 rounded-md bg-blue-50 px-2 py-0.5 text-xs font-semibold tabular-nums text-blue-700">
+                <span className="shrink-0 rounded-md bg-sky px-2 py-0.5 text-xs font-semibold tabular-nums text-iris">
                   {durationMin(it.mulai, it.selesai)} mnt
                 </span>
               </div>

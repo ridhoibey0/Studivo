@@ -13,7 +13,7 @@ import { CardTitle, type Tone } from "@/components/ui";
 import { BREAK_MIN, REACTION, SESSION_LIMIT_MIN, THRESHOLDS } from "@/lib/fatigue";
 import { LAYAR_BANYAK_JAM } from "@/lib/plan/jeda";
 
-export const metadata: Metadata = { title: "Tentang hasil ini · Studivo" };
+export const metadata: Metadata = { title: "Tentang Studivo" };
 
 const TOC: {
   id: string;
@@ -32,7 +32,7 @@ const TOC: {
   {
     id: "ai",
     label: "Cara kerja AI",
-    sub: "Hanya untuk menyusun sesi",
+    sub: "Menjelaskan jadwal dan menjawab chat",
     icon: <IconRencana />,
     tone: "blue",
   },
@@ -64,7 +64,7 @@ export default function TentangPage() {
           Cara Studivo memilih jenis rencana dan menyusun sesi belajar
         </h1>
         <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-ink-2">
-          Studivo membantu mengatur jam belajar malam. Studivo tidak bisa
+          Studivo membantu mengatur jam belajar malam, tapi tidak bisa
           mendiagnosis apa pun. Di halaman ini ada aturan yang dipakai, tugas
           AI, batasan, dan data yang disimpan.
         </p>
@@ -110,7 +110,7 @@ export default function TentangPage() {
                 <b className="text-rendah">rencana biasa</b>. Satu tanda:{" "}
                 <b className="text-sedang">rencana ringan</b>. Dua atau tiga
                 tanda: <b className="text-berat">rencana paling ringan</b>.
-                Waktu layar tampil di dashboard, tapi tidak dihitung sebagai
+                Waktu layar tampil di Riwayat, tapi tidak dihitung sebagai
                 tanda lelah.
               </p>
               <h3 className="pt-2 text-base font-bold text-ink">
@@ -176,23 +176,43 @@ export default function TentangPage() {
                 2 kali atau lebih, menahan timer 2 kali atau lebih, atau rencana
                 paling ringan disarankan dan ini sudah jeda kedua, timer menawarkan tambahan
                 5 menit jeda. Saat jeda habis, kamu bisa memilih
-                &ldquo;Masih capek&rdquo; untuk menambah 5 menit. Kedua tawaran
+                &ldquo;Tambah jeda 5 menit&rdquo;. Kedua tawaran
                 hanya muncul kalau rencanamu masih selesai sebelum jam berhenti.
               </p>
             </Section>
 
             <Section id="ai" title="Cara kerja AI">
               <p>
-                AI membaca cerita tugasmu dan menyusun sesi. Jenis rencana{" "}
-                <b>tidak</b> ditentukan AI. Server Studivo memanggil model
-                bahasa lewat SumoPod. Tidak ada model yang dilatih dengan
-                datamu.
+                Jadwal <b>tidak</b> disusun AI. Studivo menghitungnya dengan
+                aturan tetap: tugas yang kamu tandai didahulukan masuk lebih
+                dulu, sisanya diurutkan dari tenggat terdekat, dipecah sesuai
+                batas sesi, diberi jeda, lalu dipotong di jam berhenti. Tugas
+                yang tidak muat ditunda. Tugas dan kondisi yang sama selalu
+                menghasilkan jadwal yang sama.
               </p>
               <p>
-                Server mengirim jenis rencana, jam berhenti, jam sekarang, dan
-                cerita tugasmu. Nama dan email tidak ikut. Cerita tugas dibaca
-                sebagai daftar tugas, jadi kalimat perintah di dalamnya tidak
-                dijalankan.
+                AI membaca cerita tugas untuk membuat daftar yang bisa kamu
+                periksa, lalu menulis alasan tiap sesi dan satu kalimat
+                ringkasan. Server Studivo mengirim cerita tugas saat dibaca.
+                Untuk alasan rencana, Gemini menerima jenis rencana, jam, serta
+                jadwal yang sudah dihitung, termasuk nama tugas dan tenggatnya.
+                Studivo tidak menambahkan nama akun, email, angka check-in,
+                atau catatan refleksi ke permintaan itu.
+              </p>
+              <p>
+                AI tidak bisa mengubah jam, durasi, atau urutan. Alasan yang
+                menyebut angka di luar jadwal, atau menyinggung hal medis,
+                diganti kalimat dari aturan.
+              </p>
+              <p>
+                Asisten chat di pojok kanan bawah memakai model yang sama.
+                Pertanyaan tenggat dan rencana malam ini dijawab langsung dari
+                datamu tanpa AI.                 Pesan yang kamu ketik dikirim ke AI bersama
+                daftar tugas aktif dan jadwal malam ini. Studivo tidak
+                menambahkan nama akun, email, angka check-in, atau catatan
+                refleksi. Tugas yang diusulkan asisten baru
+                tersimpan setelah kamu menekan Tambahkan, dan percakapannya
+                tidak disimpan. Pertanyaan medis tidak dijawab.
               </p>
               <h3 className="pt-2 text-base font-bold text-ink">
                 Lima pemeriksaan sebelum rencana tampil
@@ -208,12 +228,11 @@ export default function TentangPage() {
                 <li>Setiap sesi dan setiap tugas yang ditunda punya alasan.</li>
               </ol>
               <p>
-                Kalau AI gagal, terlalu lama, atau hasilnya tetap tidak lolos
-                setelah dicoba ulang sekali, Studivo memakai{" "}
-                <b>rencana cadangan</b>. Tugas diurutkan dari tenggat terdekat,
-                dipecah sesuai batas sesi, lalu dipotong di jam berhenti.
-                Halaman rencana memberi tanda kalau yang tampil rencana
-                cadangan. Tiap akun bisa meminta 10 rencana per jam.
+                Pemeriksaan yang sama dipakai lagi saat kamu mengubah durasi
+                atau menunda sesi sebelum menyimpan. Kalau AI gagal atau
+                terlalu lama setelah dicoba ulang sekali, jadwalnya tetap
+                tampil dengan alasan dari aturan, dan halaman rencana memberi
+                tanda. Tiap akun bisa menyusun 10 rencana per jam.
               </p>
             </Section>
 
@@ -222,7 +241,7 @@ export default function TentangPage() {
                 <li>
                   Ambang {THRESHOLDS.sleepHours} jam, stres {THRESHOLDS.stress},
                   dan {THRESHOLDS.reactionSlowdownPct}% adalah aturan awal yang
-                  kami tetapkan sendiri. Angka ini{" "}
+                  ditetapkan tim Studivo sendiri. Angka ini{" "}
                   <b>belum divalidasi secara medis</b>.
                 </li>
                 <li>
@@ -235,7 +254,7 @@ export default function TentangPage() {
                 </li>
                 <li>
                   Studivo tidak memberi diagnosis atau saran medis. Kalau kamu
-                  lelah berminggu-minggu, bicarakan dengan tenaga kesehatan.
+                  merasa lelah berminggu-minggu, bicarakan dengan tenaga kesehatan.
                 </li>
               </ul>
             </Section>
@@ -250,19 +269,23 @@ export default function TentangPage() {
                   ],
                   [
                     "Check-in: tidur, stres, layar, waktu reaksi",
-                    "Memilih jenis rencana, menghitung reaksi biasamu, dan dashboard 7 hari.",
+                    "Memilih jenis rencana, menghitung reaksi biasamu, dan grafik 7 hari di Riwayat.",
                   ],
                   [
                     "Cerita tugas dan rencana",
                     "Hanya untuk riwayat rencanamu.",
                   ],
                   [
+                    "Daftar tugas: nama, tenggat, perkiraan durasi, sisa menit, selesai atau belum",
+                    "Kalender mingguan dan tugas yang ditawarkan lagi di malam berikutnya. Bisa kamu hapus satu per satu di Kalender.",
+                  ],
+                  [
                     "Umpan balik: membantu atau tidak, catatan, jumlah sesi selesai",
-                    "Ringkasan di dashboard. Tidak dikirim ke AI.",
+                    "Ringkasan di Riwayat. Tidak dikirim ke AI.",
                   ],
                   [
                     "Rekap timer: menit fokus, jeda diambil dan ditambah, berapa kali ditahan dan tab ditinggal, kegiatan jeda yang kamu tandai",
-                    "Kartu timer dan pola minggu ini di dashboard. Isi tab lain tidak pernah dibaca, hanya dihitung kapan tab Studivo ditinggalkan.",
+                    "Kartu timer dan pola minggu ini di Riwayat. Isi tab lain tidak pernah dibaca, hanya dihitung kapan tab Studivo ditinggalkan.",
                   ],
                   [
                     "Jam bangun besok (boleh kosong)",
@@ -271,9 +294,8 @@ export default function TentangPage() {
                 ]}
               />
               <p>
-                Setiap query ke database lewat satu fungsi yang menambahkan id
-                akunmu dari sesi login, jadi pengguna lain tidak bisa membuka
-                datamu. Kunci API ada di server dan tidak ikut terkirim ke
+                Setiap pengambilan data dibatasi ke akun yang sedang login,
+                jadi pengguna lain tidak bisa membuka datamu. Kunci API ada di server dan tidak ikut terkirim ke
                 browser. Timer yang sedang berjalan tersimpan di browsermu.
                 Server hanya menerima rekapnya setelah malam selesai.
               </p>
@@ -284,7 +306,7 @@ export default function TentangPage() {
                   href="/pengaturan"
                   className="font-medium text-iris underline-offset-2 hover:underline"
                 >
-                  pengaturan
+                  Pengaturan
                 </Link>
                 . Akun demo hanya berisi data contoh, dan setiap data contoh
                 diberi label di layar.

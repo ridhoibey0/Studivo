@@ -55,7 +55,7 @@ function bunyikan(ctx: AudioContext, naik: boolean) {
 }
 
 const PENGUMUMAN: Record<T.TimerEvent, string> = {
-  "sesi-habis": "Sesi selesai. Jeda dimulai, menjauhlah dari layar.",
+  "sesi-habis": "Sesi selesai. Jeda dimulai, lepas dulu dari layar.",
   "jeda-habis": "Jeda selesai. Mulai sesi berikutnya saat kamu siap.",
   "semua-selesai": "Semua sesi malam ini selesai.",
 };
@@ -217,7 +217,7 @@ export function SessionRunner({
     startPulih(async () => {
       const res = await simpanPenyesuaian({ planId, sesi: p.rencana.sesi, ditunda: p.rencana.ditunda }).catch(() => ({
         ok: false as const,
-        error: "Tidak tersambung ke server. Coba lagi.",
+        error: "Jadwal baru belum tersimpan. Periksa koneksimu, lalu coba lagi.",
       }));
       if (!res.ok) return setPulihError(res.error);
       simpan(terapkanPenyesuaian(T.bacaTimer(localStorage.getItem(key), langkah), p, Date.now()));
@@ -323,7 +323,7 @@ export function SessionRunner({
           <div className="flex items-center gap-3">
             <IconChip tone={tone}>{isJeda ? <IconCoffee /> : <IconTarget />}</IconChip>
             <div>
-              <p className={`text-sm font-semibold ${isJeda ? "text-teal-700" : "text-blue-700"}`}>
+              <p className={`text-sm font-semibold ${isJeda ? "text-teal-700" : "text-iris"}`}>
                 {isJeda ? "Jeda · jauh dari layar" : `Sesi ${aktif.no} dari ${sesiTotal}`}
               </p>
               <p className="text-xs text-ink-2">
@@ -334,10 +334,10 @@ export function SessionRunner({
           </div>
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
-              jalan ? (isJeda ? "bg-teal-100 text-teal-700" : "bg-blue-100 text-blue-700") : "bg-mist text-ink-2"
+              jalan ? (isJeda ? "bg-teal-100 text-teal-700" : "bg-sky text-iris") : "bg-mist text-ink-2"
             }`}
           >
-            <span aria-hidden className={`size-1.5 rounded-full ${jalan ? (isJeda ? "bg-teal-500" : "bg-blue-500") + " animate-pulse" : "bg-slate-400"}`} />
+            <span aria-hidden className={`size-1.5 rounded-full ${jalan ? (isJeda ? "bg-teal-500" : "bg-iris") + " animate-pulse" : "bg-slate-400"}`} />
             {jalan ? "Berjalan" : state.status === "berhenti" ? "Ditahan" : "Belum mulai"}
           </span>
         </div>
@@ -393,13 +393,13 @@ export function SessionRunner({
                   className={btn("secondary", "md", "mt-3")}
                 >
                   <IconCoffee className="size-4" />
-                  Masih capek, tambah 5 menit
+                  Tambah jeda 5 menit
                 </button>
               </>
             ) : (
               <p className="mt-1 text-sm text-green-900">
-                Tidak ada sisa waktu untuk jeda tambahan sebelum jam berhenti
-                {kondisi.level === "tinggi" ? ". Kalau masih capek, lebih baik akhiri malam ini." : "."}
+                Waktu sebelum jam berhenti tidak cukup untuk jeda tambahan
+                {kondisi.level === "tinggi" ? ". Kalau masih capek, akhiri saja malam ini." : "."}
               </p>
             )}
           </div>
@@ -518,7 +518,7 @@ export function SessionRunner({
                               : "border border-line bg-white text-ink hover:bg-mist"
                           }`}
                         >
-                          {v ? "Ya, membantu" : "Kurang"}
+                          {v ? "Ya, membantu" : "Kurang membantu"}
                         </button>
                       ))}
                     </fieldset>
@@ -533,7 +533,7 @@ export function SessionRunner({
                     sudah ? "bg-green-600 text-white hover:bg-green-700" : "border border-line bg-white text-ink hover:bg-mist"
                   }`}
                 >
-                  {sudah ? "Sudah dilakukan" : "Tandai sudah"}
+                  {sudah ? "Sudah dilakukan" : "Tandai selesai"}
                 </button>
                 </div>
               </li>
@@ -571,7 +571,7 @@ export function SessionRunner({
               return (
                 <li
                   key={k}
-                  className={`-mx-2 flex items-center gap-3 rounded-lg px-2 py-2 ${kini ? "bg-blue-50" : ""}`}
+                  className={`-mx-2 flex items-center gap-3 rounded-lg px-2 py-2 ${kini ? "bg-sky" : ""}`}
                   aria-current={kini ? "step" : undefined}
                 >
                   <span
@@ -630,15 +630,15 @@ export function SessionRunner({
           </dl>
           {nowMin >= stopMin ? (
             <Alert tone="red" role="status" className="mt-4" title="Sudah lewat jam berhenti.">
-              Simpan pekerjaanmu, lalu tutup laptop.
+              Simpan pekerjaanmu. Sisanya bisa dilanjutkan besok.
             </Alert>
           ) : perkiraan > stopMin ? (
             <Alert tone="amber" role="status" className="mt-4">
               {tawarkan
                 ? "Sisa rencana selesai setelah jam berhenti. Lihat usulan jadwal baru di kartu timer."
                 : usulan
-                  ? "Kamu memilih jadwal lama. Lewati satu sesi supaya tetap selesai sebelum jam berhenti."
-                  : "Sisa rencana selesai setelah jam berhenti. Usulan jadwal baru muncul setelah langkah ini selesai."}
+                  ? "Kamu tetap memakai jadwal lama. Kalau ingin selesai sebelum jam berhenti, lewati satu sesi."
+                  : "Sisa rencana selesai setelah jam berhenti. Usulan jadwal baru muncul setelah sesi atau jeda ini selesai."}
             </Alert>
           ) : null}
 
@@ -708,7 +708,7 @@ function KartuPenyesuaian({
       </h3>
       <p className="mt-1 text-sm leading-relaxed text-amber-950">
         {semuaDitunda
-          ? "Tidak ada sesi yang masih muat. Tunda sisanya dan tutup malam ini."
+          ? "Tidak ada sesi yang masih muat sebelum jam berhenti. Sisanya bisa ditunda ke malam lain."
           : `Dengan jadwal ini kamu selesai ${idTime(fromMin(p.selesaiBaru))}. Jam berhenti tidak berubah.`}
       </p>
       <ul className="mt-3 divide-y divide-amber-200 rounded-lg border border-amber-200 bg-white text-sm">
@@ -743,10 +743,10 @@ function KartuPenyesuaian({
       <div className="mt-4 flex flex-wrap gap-2">
         <button type="button" onClick={onPakai} disabled={pending} aria-busy={pending || undefined} className={btn("primary", "md")}>
           {pending && <Spinner />}
-          {pending ? "Menyimpan…" : semuaDitunda ? "Tunda sisanya" : "Pakai jadwal baru"}
+          {pending ? "Menyimpan jadwal…" : semuaDitunda ? "Tunda sisanya" : "Pakai jadwal baru"}
         </button>
         <button type="button" onClick={onTolak} disabled={pending} className={btn("ghost", "md")}>
-          Tetap jadwal lama
+          Pakai jadwal lama
         </button>
       </div>
     </section>

@@ -4,21 +4,24 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ComponentType } from "react";
 import { toMin } from "@/lib/time";
-import { IconCheckin, IconDashboard, IconGear, IconRencana, IconTimer } from "./icons";
+import { IconCheckin, IconDashboard, IconGear, IconKalender, IconRencana, IconRiwayat, IconTentang, IconTimer } from "./icons";
 
 type Item = { href: string; label: string; pendek: string; Icon: ComponentType<{ className?: string }> };
 
-/** Dashboard di atas sebagai halaman utama, lalu fitur sesuai urutan malam. Pengaturan dipisah karena bukan bagian dari alur. */
+/** Dashboard di atas sebagai halaman utama, lalu fitur sesuai urutan malam, lalu riwayat. Pengaturan dipisah karena bukan bagian dari alur. */
 const ALUR: Item[] = [
   { href: "/dashboard", label: "Dashboard", pendek: "Dashboard", Icon: IconDashboard },
   { href: "/checkin", label: "Check-in", pendek: "Check-in", Icon: IconCheckin },
   { href: "/rencana", label: "Rencana belajar", pendek: "Rencana", Icon: IconRencana },
   { href: "/rencana/sesi", label: "Timer fokus", pendek: "Timer", Icon: IconTimer },
+  { href: "/kalender", label: "Kalender", pendek: "Kalender", Icon: IconKalender },
+  { href: "/riwayat", label: "Riwayat", pendek: "Riwayat", Icon: IconRiwayat },
 ];
 const PENGATURAN: Item = { href: "/pengaturan", label: "Pengaturan", pendek: "Pengaturan", Icon: IconGear };
-const SEMUA = [...ALUR, PENGATURAN];
+const TENTANG: Item = { href: "/tentang", label: "Tentang Studivo", pendek: "Tentang", Icon: IconTentang };
+const SEMUA = [...ALUR, PENGATURAN, TENTANG];
 
-/** Tab bawah untuk ponsel dan tablet: empat fitur utama. Pengaturan lewat avatar di bilah atas. */
+/** Tab bawah untuk ponsel dan tablet: enam fitur utama. Pengaturan lewat avatar di bilah atas. */
 const TAB = ALUR;
 
 /** Item aktif = href terpanjang yang cocok, supaya /rencana tidak ikut aktif di /rencana/sesi. */
@@ -36,7 +39,7 @@ function SideLink({ item, on }: { item: Item; on: boolean }) {
       href={href}
       aria-current={on ? "page" : undefined}
       className={`flex h-12 items-center gap-3 rounded-xl px-3.5 text-[15px] transition-colors ${
-        on ? "bg-sky/60 font-semibold text-iris" : "font-medium text-ink hover:bg-mist"
+        on ? "bg-sky font-semibold text-iris" : "font-medium text-ink-2 hover:bg-mist hover:text-ink"
       }`}
     >
       <Icon className={`size-5 shrink-0 ${on ? "text-iris" : "text-ink-2"}`} />
@@ -63,6 +66,12 @@ export function SideNav() {
   );
 }
 
+/** Tautan Tentang di bagian bawah sidebar, di atas Keluar. */
+export function SideTentang() {
+  const active = useActiveHref(SEMUA.map((i) => i.href));
+  return <SideLink item={TENTANG} on={active === TENTANG.href} />;
+}
+
 /** Sisa waktu sampai jam berhenti, dihitung di browser supaya ikut berjalan. */
 export function SisaWaktu({ jam, className = "" }: { jam: string; className?: string }) {
   const [now, setNow] = useState<Date | null>(null);
@@ -82,7 +91,31 @@ export function SisaWaktu({ jam, className = "" }: { jam: string; className?: st
   const m = sisa % 60;
   return (
     <span className={`block text-sm ${className}`}>
-      {sisa <= 0 ? "Sudah lewat. Waktunya bersiap tidur." : `Masih ${j ? `${j} jam ` : ""}${m} menit lagi`}
+      {sisa <= 0 ? "Jam berhenti sudah lewat. Waktunya bersiap tidur." : `Masih ${j ? `${j} jam ` : ""}${m} menit lagi`}
+    </span>
+  );
+}
+
+/** Hitung mundur jj:mm:dd sampai jam berhenti. Berdetak tiap detik, tapi tidak dibacakan pembaca layar tiap detik. */
+export function HitungMundur({ jam, className = "" }: { jam: string; className?: string }) {
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => {
+    const tick = () => setNow(new Date());
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, []);
+  if (!now) return <span className={`block h-5 ${className}`} aria-hidden />;
+  const detikNow = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+  // Sama seperti SisaWaktu: lebih dari 12 jam ke depan berarti jam berhenti malam ini sudah lewat.
+  const maju = (toMin(jam) * 60 - detikNow + 86400) % 86400;
+  const sisa = maju > 12 * 3600 ? maju - 86400 : maju;
+  if (sisa <= 0) return <span className={`block text-sm font-semibold text-berat ${className}`}>Jam berhenti sudah lewat. Waktunya bersiap tidur.</span>;
+  const dua = (n: number) => String(n).padStart(2, "0");
+  const teks = `${dua(Math.floor(sisa / 3600))}:${dua(Math.floor((sisa % 3600) / 60))}:${dua(sisa % 60)}`;
+  return (
+    <span role="timer" aria-label={`Sisa ${Math.floor(sisa / 3600)} jam ${Math.floor((sisa % 3600) / 60)} menit`} className={`block text-sm text-ink-2 ${className}`}>
+      Hitung mundur <b className="font-bold tabular-nums text-ink">{teks}</b>
     </span>
   );
 }
@@ -96,7 +129,7 @@ export function BottomNav() {
       className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 px-2 pt-1.5 backdrop-blur lg:hidden"
       style={{ paddingBottom: "max(0.375rem, env(safe-area-inset-bottom))" }}
     >
-      <ul className="mx-auto grid max-w-xl grid-cols-4">
+      <ul className="mx-auto grid max-w-xl grid-cols-6">
         {TAB.map(({ href, pendek, Icon }) => {
           const on = active === href;
           return (
@@ -108,7 +141,7 @@ export function BottomNav() {
                   on ? "text-iris" : "text-ink-2"
                 }`}
               >
-                <span className={`grid h-7 w-12 place-items-center rounded-full ${on ? "bg-iris/10" : ""}`}>
+                <span className={`grid h-7 w-11 place-items-center rounded-full ${on ? "bg-iris/10" : ""}`}>
                   <Icon className="size-5" />
                 </span>
                 {pendek}

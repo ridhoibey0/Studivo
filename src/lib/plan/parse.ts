@@ -11,6 +11,11 @@ export type TugasTerbaca = {
   /** Kalimat pendek tentang tenggat, untuk alasan. */
   tenggatLabel: string;
   estimasiMenit: number;
+  /** Tenggat dalam bentuk pasti (YYYY-MM-DD dan HH:MM), supaya bisa dibawa ke malam lain. */
+  tenggatTanggal: string | null;
+  tenggatJam: string | null;
+  /** Dikerjakan lebih dulu dari urutan tenggat. */
+  dahulukan?: boolean;
 };
 
 const HARI_ID = ["minggu", "senin", "selasa", "rabu", "kamis", "jumat", "sabtu"];
@@ -54,6 +59,14 @@ function bersihkanJudul(kalimat: string): string {
   return bersih.length >= 3 ? bersih.charAt(0).toUpperCase() + bersih.slice(1) : kalimat;
 }
 
+/** "hari ini", "besok", "lusa", atau "Senin, 15 Des". */
+export function labelHari(selisihHari: number, tanggal: string): string {
+  if (selisihHari === 0) return "hari ini";
+  if (selisihHari === 1) return "besok";
+  if (selisihHari === 2) return "lusa";
+  return formatTanggal(tanggal);
+}
+
 export function bacaTugas(cerita: string, hariIni: string, nowMin: number): TugasTerbaca[] {
   return splitKalimat(cerita)
     .slice(0, 12)
@@ -88,14 +101,16 @@ export function bacaTugas(cerita: string, hariIni: string, nowMin: number): Tuga
       const jam = jamDari(t);
       let menitKeTenggat: number | null = null;
       let tenggatLabel = "tenggatnya tidak disebutkan";
+      let tenggatTanggal: string | null = null;
+      let tenggatJam: string | null = null;
       if (hariTambah !== null) {
         const pagi = /\bpagi\b/.test(t) ? 8 * 60 : null;
         const jamTenggat = jam ?? pagi ?? 23 * 60 + 59;
         menitKeTenggat = hariTambah * 1440 + jamTenggat - nowMin;
-        const hariLabel =
-          hariTambah === 0 ? "hari ini" : hariTambah === 1 ? "besok" : hariTambah === 2 ? "lusa" : formatTanggal(addDays(hariIni, hariTambah));
         const hh = `${String(Math.floor(jamTenggat / 60)).padStart(2, "0")}:${String(jamTenggat % 60).padStart(2, "0")}`;
-        tenggatLabel = `tenggat ${hariLabel} ${idTime(hh)}`;
+        tenggatTanggal = addDays(hariIni, hariTambah);
+        tenggatJam = hh;
+        tenggatLabel = `tenggat ${labelHari(hariTambah, tenggatTanggal)} ${idTime(hh)}`;
       }
 
       const judul = bersihkanJudul(kalimat);
@@ -104,6 +119,8 @@ export function bacaTugas(cerita: string, hariIni: string, nowMin: number): Tuga
         menitKeTenggat,
         tenggatLabel,
         estimasiMenit: Math.min(Math.max(estimasiDari(t), 15), 240),
+        tenggatTanggal,
+        tenggatJam,
       };
     });
 }

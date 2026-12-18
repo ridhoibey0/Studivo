@@ -11,8 +11,8 @@ export const metadata: Metadata = { title: "Masuk · Studivo" };
 
 const POIN = [
   { icon: <IconCheckin />, judul: "Check-in sebelum belajar", isi: "Jam tidur, stres, dan tes reaksi singkat yang boleh dilewati. Hasilnya saran rencana biasa, ringan, atau paling ringan." },
-  { icon: <IconRencana />, judul: "Rencana yang ikut kondisimu", isi: "Kamu tulis tugas dan jam berhenti. Rencana dipendekkan kalau kamu sedang lelah." },
-  { icon: <IconTimer />, judul: "Timer sesi dan jeda", isi: "Jalankan rencana dengan timer, lalu lihat polanya di dashboard 7 hari." },
+  { icon: <IconRencana />, judul: "Rencana yang ikut hasil check-in", isi: "Kamu tulis tugas dan jam berhenti. Sesinya dibuat lebih pendek kalau ada tanda lelah." },
+  { icon: <IconTimer />, judul: "Timer sesi dan jeda", isi: "Jalankan rencana dengan timer, lalu lihat pola 7 harinya di Riwayat." },
 ];
 
 export default function MasukPage({ searchParams }: PageProps<"/masuk">) {
@@ -25,7 +25,7 @@ export default function MasukPage({ searchParams }: PageProps<"/masuk">) {
           <Logo onDark tagline />
         </Link>
         <div className="max-w-md">
-          <h2 className="text-[34px] font-extrabold leading-tight tracking-tight">Belajar malam sesuai kondisimu hari ini.</h2>
+          <h2 className="text-[34px] font-extrabold leading-tight tracking-tight">Atur belajar malam dari jam tidur dan tugasmu.</h2>
           <ul className="mt-8 space-y-5">
             {POIN.map((p) => (
               <li key={p.judul} className="flex gap-4">

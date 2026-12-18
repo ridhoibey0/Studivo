@@ -4,7 +4,7 @@ import { jwtVerify } from "jose";
 // Pemeriksaan optimistis: hanya membaca cookie sesi, tanpa database.
 // Pemeriksaan sebenarnya tetap dilakukan di Data Access Layer (src/lib/dal.ts).
 
-const LINDUNGI = ["/checkin", "/rencana", "/dashboard", "/pengaturan"];
+const LINDUNGI = ["/checkin", "/rencana", "/dashboard", "/riwayat", "/kalender", "/pengaturan"];
 
 async function sesiValid(token: string | undefined) {
   if (!token || !process.env.SESSION_SECRET) return false;
@@ -32,5 +32,5 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/checkin/:path*", "/rencana/:path*", "/dashboard/:path*", "/pengaturan/:path*", "/masuk"],
+  matcher: ["/checkin/:path*", "/rencana/:path*", "/dashboard/:path*", "/riwayat/:path*", "/kalender/:path*", "/pengaturan/:path*", "/masuk"],
 };

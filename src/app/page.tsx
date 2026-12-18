@@ -1,5 +1,6 @@
 import { SiteHeader } from "@/components/landing/site-header";
 import { Hero } from "@/components/landing/hero";
+import { FiturUtama } from "@/components/landing/fitur-utama";
 import { Malam } from "@/components/landing/malam";
 import { Features } from "@/components/landing/features";
 import { ComparePlans } from "@/components/landing/compare-plans";
@@ -20,6 +21,7 @@ export default function Home() {
       <SiteHeader />
       <main id="isi">
         <Hero />
+        <FiturUtama />
         <Malam />
         <ComparePlans />
         <FatigueRules />

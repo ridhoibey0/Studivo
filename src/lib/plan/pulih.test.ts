@@ -42,7 +42,7 @@ describe("penyesuaian jadwal", () => {
     const p = hitungPenyesuaian(T.awal(L), L, t0, pada("21:20"), pada("22:00"))!;
     assert.deepEqual(p.ditunda.map((x) => x.tugas), ["Rangkuman Sejarah"]);
     assert.ok(p.rencana.sesi.every((s) => s.durasi_menit >= 15));
-    assert.equal(p.rencana.ditunda[0].alasan, "Tidak muat sebelum jam berhenti 22.00.");
+    assert.equal(p.rencana.ditunda[0].alasan, "Waktunya tidak cukup sebelum jam berhenti 22.00.");
     lolos(p, "21:20", "22:00");
   });
 

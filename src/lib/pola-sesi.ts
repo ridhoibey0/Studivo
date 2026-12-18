@@ -86,7 +86,7 @@ export function bacaPolaSesi(malam: MalamSesi[]): Pola[] {
       out.push({
         nada: "info",
         judul: `Sesi yang tuntas rata-rata selesai ${rata} menit lebih cepat`,
-        isi: "Estimasi tugasmu cenderung terlalu panjang. Sisa waktunya bisa dipakai untuk jeda atau tidur lebih awal.",
+        isi: "Perkiraan durasi tugasmu cenderung terlalu panjang. Sisa waktunya bisa dipakai untuk jeda atau tidur lebih awal.",
         aturan: `Dari ${tuntas.length} sesi tuntas. Dihitung dari waktu timer berjalan dibanding panjang sesi di rencana.`,
       });
     } else if (rata <= 2) {
@@ -106,7 +106,7 @@ export function bacaPolaSesi(malam: MalamSesi[]): Pola[] {
     out.push({
       nada: "perhatian",
       judul: `Sesi terakhir tidak tuntas pada ${gagalAkhir} dari ${malamPanjang.length} malam`,
-      isi: "Taruh tugas yang paling penting di sesi pertama. Mode Cukup untuk malam ini juga mengurangi jumlah sesi.",
+      isi: "Taruh tugas yang paling penting di sesi pertama. Mode cukup juga mengurangi jumlah sesi.",
       aturan: `Dari ${malamPanjang.length} malam dengan 2 sesi atau lebih. Ditunda, dilewati, dan dihentikan dihitung tidak tuntas.`,
     });
   }

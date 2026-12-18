@@ -1,19 +1,21 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #f5f7fb;
+  --color-bg: #f6f5fd;
   --color-card: #ffffff;
-  --color-ink: #0f172a;
-  /* #5b6b80: lolos 4,5:1 di bg (5,07), mist (4,97), dan putih (5,44). #64748b lama gagal di bg dan mist. */
-  --color-ink-2: #5b6b80;
-  --color-line: #e2e8f0;
-  --color-mist: #f1f5f9;
-  --color-sky: #dbeafe;
-  --color-iris: #2563eb;
-  --color-iris-2: #7c3aed;
-  --color-night: #1e1b4b;
+  --color-ink: #1c1a3a;
+  /* #5c5a78: 6,08:1 di bg, 5,75:1 di mist, 6,59:1 di putih. */
+  --color-ink-2: #5c5a78;
+  --color-line: #e4e2f3;
+  --color-mist: #f0eefb;
+  --color-sky: #e8e5fe;
+  --color-iris: #4f3fd8;
+  --color-iris-2: #3e2fb8;
+  --color-night: #25206b;
   --color-night-2: #312e81;
   --color-lamp: #f59e0b;
+  /* Oranye hoodie di stiker. Hanya untuk teks besar (3,56:1 di putih) dan ilustrasi. */
+  --color-jingga: #ea580c;
   --color-lamp-soft: #fef3c7;
   /* Warna jenis rencana. Semua lolos 4,5:1 di putih. Tidak ada merah: lelah bukan error. */
   --color-rendah: #15803d;

@@ -34,7 +34,7 @@ export function NightStrip({ nowMin, stopMin, sesi }: { nowMin: number; stopMin:
         {sesi.map((s) => (
           <div
             key={s.key}
-            className={`absolute inset-y-1 rounded-md transition-all duration-300 ${s.lewat ? "bg-red-500" : "bg-blue-500"}`}
+            className={`absolute inset-y-1 rounded-md transition-all duration-300 ${s.lewat ? "bg-red-500" : "bg-iris"}`}
             style={{ left: `calc(${pct(s.start)}% + 1px)`, width: `calc(${(s.durasi / span) * 100}% - 2px)` }}
           />
         ))}
@@ -55,10 +55,13 @@ export function Timeline({
   batas,
   onDurasi,
   onPindah,
+  dariAI = false,
 }: {
   sesi: TimelineSesi[];
   stopMin: number;
   batas?: number;
+  /** Alasan tiap sesi ditulis AI: beri label supaya jelas siapa penulisnya. */
+  dariAI?: boolean;
   onDurasi?: (key: string, durasi: number) => void;
   onPindah?: (key: string) => void;
 }) {
@@ -89,13 +92,16 @@ export function Timeline({
                 <div className="flex items-start justify-between gap-3">
                   <p className="font-semibold leading-snug text-ink">{s.tugas}</p>
                   {!editable && (
-                    <span className="shrink-0 rounded-md bg-blue-50 px-2 py-0.5 text-xs font-semibold tabular-nums text-blue-700">
+                    <span className="shrink-0 rounded-md bg-sky px-2 py-0.5 text-xs font-semibold tabular-nums text-iris">
                       {s.durasi} mnt
                     </span>
                   )}
                 </div>
-                <p className="mt-1 text-[13px] leading-relaxed text-ink-2">{s.alasan}</p>
-                {s.lewat && <p className="mt-1.5 text-[13px] font-semibold text-red-600">Selesai setelah jam berhenti.</p>}
+                <p className="mt-1 text-[13px] leading-relaxed text-ink-2">
+                  {dariAI && <span className="mr-1.5 rounded bg-sky px-1.5 py-px text-[11px] font-bold text-iris">Alasan AI</span>}
+                  {s.alasan}
+                </p>
+                {s.lewat && <p className="mt-1.5 text-[13px] font-semibold text-red-600">Selesai setelah jam berhenti. Kurangi durasinya atau tunda sesi ini.</p>}
                 {editable && (
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
                     <div className="flex items-center gap-1" role="group" aria-label={`Durasi ${s.tugas}`}>
@@ -176,7 +182,7 @@ export function DeferredList({
               className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-iris transition-colors hover:bg-iris/5"
             >
               <IconUndo className="size-4" />
-              Kembalikan
+              Kembalikan ke jadwal
             </button>
           )}
         </li>

@@ -42,7 +42,7 @@ export const LAYAR_BANYAK_JAM = 6;
 const DASAR: Record<Kegiatan, Omit<ItemJeda, "alasan">> = {
   mata: {
     jenis: "mata",
-    judul: "Istirahatkan mata",
+    judul: "Istirahat mata",
     cara: "Lihat benda yang jaraknya 6 meter atau lebih selama 20 detik. Ulangi 3 kali, kedipkan mata pelan di antaranya.",
     detik: 60,
   },
@@ -85,16 +85,16 @@ export function rekomendasiJeda(k: KondisiJeda, ke: number, menit: number, riway
   };
 
   if (k.reaksiPct !== null && k.reaksiPct >= THRESHOLDS.reactionSlowdownPct)
-    tambah("mata", `Reaksimu ${k.reaksiPct}% lebih lambat dari biasanya.`);
+    tambah("mata", `Hasil tes reaksimu ${k.reaksiPct}% lebih lambat dari biasanya.`);
   if (k.jamLayar >= LAYAR_BANYAK_JAM) tambah("mata", `Waktu layarmu hari ini ${koma(k.jamLayar)} jam.`);
   if (k.stres >= THRESHOLDS.stress) tambah("napas", `Stresmu ${k.stres} dari 5 saat check-in.`);
   if (ke >= 2) tambah("regang", `Kamu sudah duduk selama ${ke} sesi.`);
   if (menit >= 15) tambah("jalan", `Jeda ini ${menit} menit, cukup untuk jalan sebentar.`);
-  if (k.jamTidur < THRESHOLDS.sleepHours) tambah("air", `Tidurmu semalam ${koma(k.jamTidur)} jam. Berdiri membantu menahan kantuk.`);
+  if (k.jamTidur < THRESHOLDS.sleepHours) tambah("air", `Tidurmu semalam ${koma(k.jamTidur)} jam. Berdiri sebentar bisa membantu kalau mulai mengantuk.`);
 
   // Cadangan umum, dipakai bila kondisi di atas belum memberi cukup kegiatan.
   tambah("mata", "Matamu menatap layar sepanjang sesi tadi.");
-  tambah("regang", "Badanmu diam di kursi sepanjang sesi tadi.");
+  tambah("regang", "Kamu duduk sepanjang sesi tadi.");
   tambah("air", "Berdiri dari kursi sekalian minum.");
   tambah("napas", "Satu menit napas pelan sebelum sesi berikutnya.");
 
@@ -150,9 +150,9 @@ export function saranTambahJeda(p: {
 }): { menit: number; alasan: string } | null {
   const menit = 5;
   if (p.longgarMenit < menit) return null;
-  if (p.sesiTab >= 2) return { menit, alasan: `Kamu pindah tab ${p.sesiTab} kali di sesi tadi. Fokusmu mungkin mulai turun.` };
+  if (p.sesiTab >= 2) return { menit, alasan: `Kamu pindah tab ${p.sesiTab} kali di sesi tadi. Bisa jadi itu tanda lelah.` };
   if (p.sesiTahan >= 2) return { menit, alasan: `Kamu menahan timer ${p.sesiTahan} kali di sesi tadi.` };
-  if (p.level === "tinggi" && p.ke >= 2) return { menit, alasan: `Rencana paling ringan disarankan dan ini sudah jeda ke-${p.ke}.` };
+  if (p.level === "tinggi" && p.ke >= 2) return { menit, alasan: `Hasil check-in menyarankan rencana paling ringan, dan ini sudah jeda ke-${p.ke}.` };
   return null;
 }
 

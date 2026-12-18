@@ -16,7 +16,7 @@ export function DeleteData({ isDemo }: { isDemo: boolean }) {
     <section aria-labelledby="hapus-judul" className="card border-red-200 p-6">
       <CardTitle id="hapus-judul" icon={<IconTrash />} tone="red" title="Hapus semua data saya" sub="Tidak bisa dibatalkan" />
       <p className="mt-4 text-sm leading-relaxed text-ink-2">
-        Akun, semua check-in, rencana, rekap timer, dan umpan balik akan terhapus permanen.
+        Akun, semua check-in, rencana, tugas, rekap timer, dan umpan balik akan terhapus permanen.
       </p>
       {isDemo ? (
         <p className="mt-3 text-sm text-ink-2">Akun demo dipakai bersama, jadi datanya tidak bisa dihapus dari sini.</p>
@@ -27,7 +27,7 @@ export function DeleteData({ isDemo }: { isDemo: boolean }) {
           className={btn("secondary", "md", "mt-4 border-red-200 text-red-600 hover:border-red-300 hover:bg-red-50")}
         >
           <IconTrash />
-          Hapus data
+          Hapus semua data
         </button>
       ) : (
         <form action={action} className="mt-4 space-y-3">

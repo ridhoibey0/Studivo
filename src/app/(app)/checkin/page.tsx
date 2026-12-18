@@ -40,9 +40,9 @@ async function CheckinContent({ searchParams }: { searchParams: PageProps<"/chec
       <PageHead label={formatTanggal(today)} title={checkin ? "Check-in ulang hari ini" : "Check-in malam ini"}>
         <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-ink-2">
           {checkin
-            ? "Hasil baru akan menggantikan check-in hari ini."
+            ? "Hasil baru menggantikan check-in hari ini."
             : checkinKe <= REACTION.baselineCheckins
-              ? `Tiga pertanyaan, lalu tes reaksi sekitar satu menit. Ini check-in ke-${checkinKe}: setelah 3 kali, Studivo tahu kecepatan reaksi biasamu dan mulai membandingkannya.`
+              ? `Tiga pertanyaan, lalu tes reaksi sekitar satu menit. Ini check-in ke-${checkinKe}. Setelah 3 check-in dengan tes, reaksimu mulai dibandingkan dengan reaksi biasamu.`
               : "Tiga pertanyaan, lalu tes reaksi sekitar satu menit."}
         </p>
       </PageHead>
@@ -86,7 +86,7 @@ function CheckinResult({ checkin: c, today, pola }: { checkin: CheckinRow; today
             icon: <IconZap />,
             tone: "blue",
             nilai: `${c.medianReaksiMs} ms`,
-            aturan: "Belum dibandingkan, reaksi biasamu belum terbentuk",
+            aturan: "Belum dibandingkan karena reaksi biasamu belum tercatat",
             kena: null,
           }
         : {
@@ -154,7 +154,7 @@ function CheckinResult({ checkin: c, today, pola }: { checkin: CheckinRow; today
                     r.kena ? "bg-orange-50 text-orange-700" : "bg-mist text-ink-2"
                   }`}
                 >
-                  {r.kena === null ? "Tidak dihitung" : r.kena ? "Tanda lelah" : "Aman"}
+                  {r.kena === null ? "Tidak dihitung" : r.kena ? "Tanda lelah" : "Dalam batas"}
                 </span>
               </li>
             ))}
@@ -162,14 +162,14 @@ function CheckinResult({ checkin: c, today, pola }: { checkin: CheckinRow; today
 
           {!dilewati && c.baselineMs === null && (
             <Alert tone="blue" className="mt-4">
-              Reaksi biasamu dihitung dari 3 check-in pertama yang memakai tes. Sampai itu terkumpul, reaksi belum ikut
+              Reaksi biasamu diambil dari 3 check-in pertama yang memakai tes. Sebelum itu, reaksi belum ikut
               dihitung.
             </Alert>
           )}
           {c.tingkatLelah === "tinggi" && (
-            <Alert tone="amber" className="mt-4" title="Di halaman rencana:">
-              mode <b>Cukup untuk malam ini</b> sudah dinyalakan, jadi hanya tugas yang tenggatnya dekat yang dijadwalkan. Kamu
-              bisa mematikannya.
+            <Alert tone="amber" className="mt-4" title="Mode cukup sudah menyala.">
+              Di halaman <b>Rencana belajar</b>, hanya tugas dengan tenggat 24 jam ke depan yang dijadwalkan. Kamu bisa
+              mematikannya di sana.
             </Alert>
           )}
 
@@ -189,7 +189,7 @@ function CheckinResult({ checkin: c, today, pola }: { checkin: CheckinRow; today
               <>
                 <CardTitle id="hasil-reaksi" icon={<IconZap />} tone="blue" title="Tes reaksi dilewati" sub="Rencana malam ini memakai jam tidur dan stres saja" />
                 <p className="mt-4 text-sm leading-relaxed text-ink-2">
-                  Tes reaksi membantu melihat kalau kamu lebih lelah dari yang terasa. Kamu bisa mengulang check-in dengan tes kapan
+                  Tes reaksi menambah satu ukuran: kecepatanmu dibanding reaksi biasamu. Kamu bisa check-in ulang dengan tes kapan
                   saja malam ini.
                 </p>
               </>
@@ -221,8 +221,8 @@ function CheckinResult({ checkin: c, today, pola }: { checkin: CheckinRow; today
             <section aria-labelledby="hasil-pola" className="card border-amber-200 p-6 sm:p-7">
               <CardTitle id="hasil-pola" icon={<IconAlert />} tone="amber" title={pola.judul} sub="Dari check-in 7 hari terakhir" />
               <p className="mt-3 text-sm leading-relaxed text-ink-2">{pola.isi}</p>
-              <Link href="/dashboard" className="mt-1 inline-flex min-h-11 items-center text-sm font-medium text-iris underline-offset-2 hover:underline">
-                Lihat semua pola di dashboard
+              <Link href="/riwayat" className="mt-1 inline-flex min-h-11 items-center text-sm font-medium text-iris underline-offset-2 hover:underline">
+                Lihat semua pola di riwayat
               </Link>
             </section>
           )}

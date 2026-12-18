@@ -1,18 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense, type ReactNode } from "react";
-import { IconAlert, IconBrain, IconCheck, IconList, IconTrend } from "@/components/app/icons";
-import { PageHead, Skeleton } from "@/components/app/shell";
-import { CardTitle, LEVEL_TONE, LevelBadge, Pill, ProgressBar, SampleTag, TONE } from "@/components/ui";
-import { getBaselineInputs, getCurrentUser, getFeedbackSince, getNow, getRecentCheckins, getRekapSince, getTimeZone, getToday } from "@/lib/dal";
-import { LEVEL_STYLE, THRESHOLDS, baselineFrom, slowdownPct, type FatigueLevel } from "@/lib/fatigue";
-import { NAMA_KEGIATAN, gabungRiwayat, type Kegiatan } from "@/lib/plan/jeda";
-import { bacaPola, type Pola } from "@/lib/pola";
-import { bacaSesi } from "@/lib/pola-sesi";
-import { HARI, addDays, formatTanggal, localTime, weekday } from "@/lib/time";
+import { Suspense } from "react";
+import { IconArrowRight, IconLampu, IconMoon, IconSun } from "@/components/app/icons";
+import { Skeleton } from "@/components/app/shell";
+import { SampleTag } from "@/components/ui";
+import { getBaselineInputs, getCurrentUser, getNow, getRecentCheckins, getRekapSince, getTimeZone, getToday } from "@/lib/dal";
+import { THRESHOLDS, baselineFrom } from "@/lib/fatigue";
+import { bacaPola } from "@/lib/pola";
+import { HARI, addDays, localTime, weekday } from "@/lib/time";
 import { PersiapanMalam } from "./persiapan";
-import { SesiCard } from "./sesi-card";
-import { TrenChart, type DayPoint } from "./trend-charts";
 
 export const metadata: Metadata = { title: "Dashboard · Studivo" };
 
@@ -27,334 +23,168 @@ export default function DashboardPage() {
 /** Sapaan menurut jam di zona waktu pengguna. */
 const sapaan = (jam: number) =>
   jam >= 18 || jam < 4 ? "Selamat malam" : jam < 11 ? "Selamat pagi" : jam < 15 ? "Selamat siang" : "Selamat sore";
-const koma = (n: number) => String(n).replace(".", ",");
-const hariPendek = (t: string) => `${HARI[weekday(t)].slice(0, 3)} ${Number(t.slice(8))}`;
 
 async function DashboardContent() {
-  const today = await getToday();
-  const sejak = addDays(today, -6);
-  const [semua, umpan, rekap] = await Promise.all([
-    getRecentCheckins(addDays(today, -59)),
-    getFeedbackSince(sejak),
-    getRekapSince(sejak),
-  ]);
-  const rows = semua.filter((r) => r.tanggal >= sejak);
-  // Baseline: median 3 check-in pertama sepanjang masa.
-  const baseline = baselineFrom(await getBaselineInputs("__none__"));
-  const [user, tz, now] = await Promise.all([getCurrentUser(), getTimeZone(), getNow()]);
-  const head = (
-    <>
-      <PageHead label={formatTanggal(today)} title={`${sapaan(Number(localTime(tz, now).slice(0, 2)))}, ${user.nama}`} />
-      <PersiapanMalam />
-    </>
-  );
-
-  if (rows.length === 0) {
-    return (
-      <>
-        {head}
-        <section aria-labelledby="kosong-judul" className="card mt-6 p-6 sm:p-7">
-          <CardTitle id="kosong-judul" icon={<IconTrend />} tone="blue" title="Pola 7 hari terakhir" sub="Belum ada check-in minggu ini" />
-          <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-ink-2">
-            Grafik tidur, stres, dan reaksi muncul di sini setelah check-in pertamamu. Pola mulai terbaca setelah 3 check-in.
-          </p>
-        </section>
-      </>
-    );
-  }
-
-  const byDate = new Map(rows.map((r) => [r.tanggal, r]));
-  const days: DayPoint[] = Array.from({ length: 7 }, (_, i) => {
-    const tanggal = addDays(sejak, i);
-    const r = byDate.get(tanggal);
-    return {
-      tanggal,
-      label: hariPendek(tanggal),
-      tidur: r?.jamTidur ?? null,
-      stres: r?.stres ?? null,
-      reaksi: r?.medianReaksiMs ?? null,
-      layar: r?.jamLayar ?? null,
-    };
-  });
-
-  const n = rows.length;
-  const adaContoh = rows.some((r) => r.dataContoh);
-
-  const sebaran: Record<FatigueLevel, number> = { rendah: 0, sedang: 0, tinggi: 0 };
-  rows.forEach((r) => sebaran[r.tingkatLelah]++);
-
-  const faktor = [
-    { label: `Tidur kurang dari ${THRESHOLDS.sleepHours} jam`, hari: rows.filter((r) => r.jamTidur < THRESHOLDS.sleepHours).length },
-    { label: `Stres ${THRESHOLDS.stress} atau 5`, hari: rows.filter((r) => r.stres >= THRESHOLDS.stress).length },
-    {
-      label: `Reaksi ${THRESHOLDS.reactionSlowdownPct}% lebih lambat`,
-      hari: rows.filter((r) => (slowdownPct(r.medianReaksiMs, baseline) ?? 0) >= THRESHOLDS.reactionSlowdownPct).length,
-    },
-  ].sort((a, b) => b.hari - a.hari);
+  const [today, user, tz, now] = await Promise.all([getToday(), getCurrentUser(), getTimeZone(), getNow()]);
+  const jam = Number(localTime(tz, now).slice(0, 2));
+  const malam = jam >= 18 || jam < 4;
+  const Ikon = malam ? IconMoon : IconSun;
 
   return (
     <>
-      {head}
-      <div className="space-y-6">
-        <div className="flex flex-wrap items-center gap-2 pt-4">
-          <h2 className="text-xl font-extrabold tracking-tight">Pola 7 hari terakhir</h2>
-          <span className="text-sm text-ink-2">
-            {formatTanggal(sejak, false)} sampai {formatTanggal(today, false)}, check-in {n} dari 7 hari
-          </span>
-          {adaContoh && <SampleTag />}
+      <div className="mb-6 flex items-center gap-3.5">
+        <Ikon className={`size-9 shrink-0 ${malam ? "text-night-2" : "text-amber-600"}`} />
+        <div className="min-w-0">
+          <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-ink text-balance sm:text-[30px]">
+            {sapaan(jam)}, {user.nama.replace(/\s*\(demo\)$/i, "")}
+          </h1>
+          <p className="text-[15px] text-ink-2">
+            {malam ? "Siap belajar malam ini?" : "Siapkan rencana untuk nanti malam."}
+            {user.isDemo && " Tujuh hari sebelumnya berisi data contoh. Malam ini kamu isi sendiri."}
+          </p>
         </div>
-
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.1fr_1fr]">
-          <PolaCard pola={bacaPola(rows, baseline, rekap)} />
-
-          <section aria-labelledby="minggu-judul" className="card p-6">
-            <h3 id="minggu-judul" className="text-lg font-bold">
-              Rencana yang disarankan per hari
-            </h3>
-            <ol className="mt-4 grid grid-cols-7 gap-1.5" aria-label="Rencana yang disarankan per hari">
-              {days.map((d) => {
-                const r = byDate.get(d.tanggal);
-                const nama = r ? LEVEL_STYLE[r.tingkatLelah].label : "Tidak check-in";
-                return (
-                  <li key={d.tanggal} className="text-center">
-                    <span
-                      aria-hidden
-                      title={nama}
-                      className={`block h-9 rounded-md ${r ? TONE[LEVEL_TONE[r.tingkatLelah]].bar : "border border-dashed border-line"}`}
-                    />
-                    <span className="mt-1 block text-[11px] text-ink-2">{d.label.split(" ")[0]}</span>
-                    <span className="sr-only">{nama}</span>
-                  </li>
-                );
-              })}
-            </ol>
-            <dl className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-              {(["rendah", "sedang", "tinggi"] as const).map((l) => (
-                <div key={l} className="flex items-center gap-1.5">
-                  <span aria-hidden className={`size-2.5 rounded-sm ${TONE[LEVEL_TONE[l]].bar}`} />
-                  <dt className="text-ink-2">{LEVEL_STYLE[l].label}</dt>
-                  <dd className="font-bold tabular-nums">{sebaran[l]} hari</dd>
-                </div>
-              ))}
-            </dl>
-
-            <h3 className="mt-6 border-t border-line pt-5 text-[15px] font-bold">Yang paling sering jadi tanda lelah</h3>
-            <ul className="mt-3 space-y-3">
-              {faktor.map((f) => (
-                <li key={f.label}>
-                  <div className="flex items-baseline justify-between gap-3 text-sm">
-                    <span>{f.label}</span>
-                    <span className="font-bold tabular-nums">
-                      {f.hari} dari {n} hari
-                    </span>
-                  </div>
-                  <ProgressBar value={f.hari} max={n} tone="blue" label={`${f.label}: ${f.hari} dari ${n} hari`} className="mt-1.5 h-2" />
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
-
-        <TrenChart days={days} baseline={baseline} />
-
-        <SesiCard
-          contoh={rekap.some((r) => r.dataContoh && r.sesi !== null)}
-          malam={rekap
-            .map((r) => ({ tanggal: r.plan.checkin?.tanggal ?? "", sesi: bacaSesi(r.sesi) ?? [] }))
-            .filter((m) => m.tanggal && m.sesi.length > 0)
-            .sort((a, b) => a.tanggal.localeCompare(b.tanggal))}
-        />
-
-        <TimerCard umpan={umpan} rekap={rekap} />
-
-        <details className="card group p-0">
-          <summary className="flex min-h-14 list-none items-center justify-between gap-3 rounded-2xl px-6 py-3 font-bold [&::-webkit-details-marker]:hidden">
-            <span className="flex items-center gap-2">
-              <IconList className="size-5 text-ink-2" />
-              Rincian per hari
-            </span>
-            <span className="text-sm font-medium text-iris group-open:hidden">Tampilkan</span>
-            <span className="hidden text-sm font-medium text-iris group-open:inline">Sembunyikan</span>
-          </summary>
-          <div className="overflow-x-auto px-6 pb-6">
-            <table className="w-full text-left text-sm">
-              <thead className="text-xs text-ink-2">
-                <tr className="border-b border-line">
-                  <th scope="col" className="py-2 pr-2 font-medium">Hari</th>
-                  <th scope="col" className="py-2 pr-2 font-medium">Rencana</th>
-                  <th scope="col" className="py-2 pr-2 text-right font-medium">Tidur</th>
-                  <th scope="col" className="py-2 pr-2 text-right font-medium">Stres</th>
-                  <th scope="col" className="py-2 pr-2 text-right font-medium">Reaksi</th>
-                  <th scope="col" className="hidden py-2 text-right font-medium sm:table-cell">Layar</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {[...days].reverse().map((d) => {
-                  const r = byDate.get(d.tanggal);
-                  return (
-                    <tr key={d.tanggal}>
-                      <th scope="row" className="whitespace-nowrap py-2.5 pr-2 font-medium">
-                        {d.label}
-                        {d.tanggal === today && <span className="ml-1 text-ink-2">(hari ini)</span>}
-                      </th>
-                      {r ? (
-                        <>
-                          <td className="py-2.5 pr-2">
-                            <LevelBadge level={r.tingkatLelah} short />
-                          </td>
-                          <td className="whitespace-nowrap py-2.5 pr-2 text-right tabular-nums">{koma(r.jamTidur)} j</td>
-                          <td className="py-2.5 pr-2 text-right tabular-nums">{r.stres}</td>
-                          <td className={`py-2.5 pr-2 text-right tabular-nums ${r.medianReaksiMs === null ? "text-ink-2" : ""}`}>
-                            {r.medianReaksiMs ?? "Dilewati"}
-                          </td>
-                          <td className="hidden py-2.5 text-right tabular-nums sm:table-cell">{koma(r.jamLayar)} j</td>
-                        </>
-                      ) : (
-                        <td colSpan={5} className="py-2.5 text-ink-2">
-                          Tidak check-in
-                        </td>
-                      )}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </details>
-
-        <p className="text-sm text-ink-2">
-          Data bisa dihapus kapan saja di{" "}
-          <Link href="/pengaturan" className="font-medium text-iris underline-offset-2 hover:underline">
-            pengaturan
-          </Link>
-          .
-        </p>
       </div>
+      <PersiapanMalam samping={<PolaMini today={today} />} bawah={<InsightMingguan today={today} />} />
     </>
+  );
+}
+
+const hariPendek = (t: string) => HARI[weekday(t)].slice(0, 3);
+const koma = (n: number) => String(n).replace(".", ",");
+
+/**
+ * Kartu kecil jam tidur 7 hari. Satu seri saja, jadi tanpa legenda; garis putus-putus adalah batas 6 jam.
+ * Rincian lengkap (grafik dengan tooltip, tabel) ada di halaman Riwayat.
+ */
+async function PolaMini({ today }: { today: string }) {
+  const sejak = addDays(today, -6);
+  const rows = await getRecentCheckins(sejak);
+  const byDate = new Map(rows.map((r) => [r.tanggal, r]));
+  const hari = Array.from({ length: 7 }, (_, i) => {
+    const t = addDays(sejak, i);
+    return { t, v: byDate.get(t)?.jamTidur ?? null };
+  });
+  const isi = hari.filter((h) => h.v !== null) as { t: string; v: number }[];
+  const kurang = isi.filter((h) => h.v < THRESHOLDS.sleepHours).length;
+  const rata = isi.length ? Math.round((isi.reduce((a, h) => a + h.v, 0) / isi.length) * 10) / 10 : null;
+
+  // Kanvas SVG 280 x 96, sumbu y 3 sampai 10 jam supaya selisih antarmalam terlihat.
+  const W = 280;
+  const H = 96;
+  const PAD = 8;
+  const MIN = 3;
+  const x = (i: number) => PAD + (i * (W - PAD * 2)) / 6;
+  const y = (v: number) => H - PAD - ((Math.min(Math.max(v, MIN), 10) - MIN) / (10 - MIN)) * (H - PAD * 2);
+  const titik = hari.map((h, i) => (h.v === null ? null : { x: x(i), y: y(h.v), t: h.t, v: h.v }));
+  // Garis hanya menyambung hari yang berurutan; hari tanpa check-in memutus garis.
+  const ruas: { garis: string; area: string }[] = [];
+  let grup: { x: number; y: number }[] = [];
+  const tutup = () => {
+    if (grup.length) {
+      const garis = grup.map((q, k) => `${k ? "L" : "M"}${q.x.toFixed(1)} ${q.y.toFixed(1)}`).join("");
+      const area = `${garis}L${grup[grup.length - 1].x.toFixed(1)} ${H - PAD}L${grup[0].x.toFixed(1)} ${H - PAD}Z`;
+      ruas.push({ garis, area });
+    }
+    grup = [];
+  };
+  titik.forEach((p) => (p ? grup.push(p) : tutup()));
+  tutup();
+
+  return (
+    <section aria-labelledby="pola-mini-judul" className="card p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="pola-mini-judul" className="font-bold text-ink">
+          Jam tidur 7 hari terakhir
+        </h2>
+        {rows.some((r) => r.dataContoh) && <SampleTag />}
+      </div>
+      {isi.length === 0 ? (
+        <p className="mt-2 text-sm leading-relaxed text-ink-2">Belum ada check-in minggu ini. Grafik terisi setelah kamu check-in.</p>
+      ) : (
+        <>
+          <p className="mt-1 text-sm text-ink-2">
+            Jam tidur rata-rata <b className="font-bold tabular-nums text-ink">{koma(rata!)} jam</b>
+            {kurang > 0 ? `, ${kurang} malam di bawah ${THRESHOLDS.sleepHours} jam` : `, tidak ada malam di bawah ${THRESHOLDS.sleepHours} jam`}
+          </p>
+          <svg viewBox={`0 0 ${W} ${H + 18}`} className="mt-3 w-full" role="img" aria-label={`Jam tidur per malam: ${hari.map((h) => `${hariPendek(h.t)} ${h.v === null ? "tidak check-in" : `${koma(h.v)} jam`}`).join(", ")}`}>
+            <line x1={0} x2={W} y1={y(THRESHOLDS.sleepHours)} y2={y(THRESHOLDS.sleepHours)} stroke="#c2410c" strokeWidth="1" strokeDasharray="4 4" opacity=".7" />
+            <text x={0} y={y(THRESHOLDS.sleepHours) + 14} fontSize="10" fill="#5c5a78">
+              {THRESHOLDS.sleepHours} jam
+            </text>
+            {ruas.map((r) => (
+              <path key={`a${r.garis}`} d={r.area} fill="#4f3fd8" opacity=".08" />
+            ))}
+            {ruas.map((r) => (
+              <path key={r.garis} d={r.garis} fill="none" stroke="#4f3fd8" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+            ))}
+            {titik.map(
+              (p) =>
+                p && (
+                  <circle key={p.t} cx={p.x} cy={p.y} r="4" fill={p.v < THRESHOLDS.sleepHours ? "#c2410c" : "#4f3fd8"} stroke="#fff" strokeWidth="2">
+                    <title>{`${hariPendek(p.t)}: ${koma(p.v)} jam`}</title>
+                  </circle>
+                ),
+            )}
+            {hari.map((h, i) => (
+              <text key={h.t} x={x(i)} y={H + 14} textAnchor="middle" fontSize="10" fill="#5c5a78">
+                {hariPendek(h.t)}
+              </text>
+            ))}
+          </svg>
+        </>
+      )}
+      <div className="mt-1 flex justify-end">
+        <Link href="/riwayat" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-ink underline-offset-2 hover:underline">
+          Lihat riwayat
+          <IconArrowRight className="size-4" />
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+/** Satu pola paling penting minggu ini, dari aturan tetap yang sama dengan halaman Riwayat. */
+async function InsightMingguan({ today }: { today: string }) {
+  const sejak = addDays(today, -6);
+  const [rows, rekap, base] = await Promise.all([getRecentCheckins(sejak), getRekapSince(sejak), getBaselineInputs("__none__")]);
+  const pola = bacaPola(rows, baselineFrom(base), rekap);
+  const utama = pola.find((p) => p.nada === "perhatian") ?? pola[0];
+  return (
+    <section aria-labelledby="insight-judul" className="card flex items-start gap-4 p-5 sm:p-6">
+      <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-xl bg-lamp-soft text-amber-700">
+        <IconLampu className="size-6" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <h2 id="insight-judul" className="font-bold text-ink">
+          Pola minggu ini
+        </h2>
+        {utama ? (
+          <>
+            <p className="mt-1 text-[15px] font-semibold leading-snug text-ink">{utama.judul}</p>
+            <p className="mt-0.5 text-sm leading-relaxed text-ink-2">{utama.isi}</p>
+          </>
+        ) : (
+          <p className="mt-1 text-sm leading-relaxed text-ink-2">Pola mulai terbaca setelah 3 check-in.</p>
+        )}
+        <Link href="/riwayat" className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-iris underline-offset-2 hover:underline">
+          Lihat semua pola
+        </Link>
+      </div>
+    </section>
   );
 }
 
 function DashboardSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Memuat dashboard" className="space-y-5">
-      <Skeleton className="h-16 max-w-md" />
-      <Skeleton className="h-64" />
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Skeleton className="h-80" />
-        <Skeleton className="h-80" />
+    <div aria-busy="true" aria-label="Memuat dashboard" className="space-y-6">
+      <Skeleton className="h-14 max-w-md" />
+      <div className="grid gap-5 lg:grid-cols-[1fr_22rem]">
+        <Skeleton className="h-96" />
+        <div className="space-y-5">
+          <Skeleton className="h-56" />
+          <Skeleton className="h-48" />
+        </div>
       </div>
     </div>
-  );
-}
-
-type Umpan = Awaited<ReturnType<typeof getFeedbackSince>>;
-type RekapRows = Awaited<ReturnType<typeof getRekapSince>>;
-
-/** Hasil timer dan umpan balik 7 hari. Semua angka dari data nyata. */
-function TimerCard({ umpan, rekap }: { umpan: Umpan; rekap: RekapRows }) {
-  const contoh = umpan.some((u) => u.dataContoh) || rekap.some((r) => r.dataContoh);
-  const tuntas = rekap.reduce((a, r) => a + r.sesiTuntas, 0);
-  const total = rekap.reduce((a, r) => a + r.sesiTotal, 0);
-  const jeda = rekap.reduce((a, r) => a + r.jedaDiambil, 0);
-  const jedaMax = rekap.reduce((a, r) => a + Math.max(0, r.sesiTotal - 1), 0);
-  const membantu = umpan.filter((u) => u.membantu).length;
-  const catatan = umpan.find((u) => u.catatan)?.catatan;
-  const ditambah = rekap.reduce((a, r) => a + (r.jedaDitambah ?? 0), 0);
-  const kegiatan = Object.entries(gabungRiwayat(rekap.map((r) => r.kegiatanJeda)))
-    .filter(([, v]) => v.disarankan > 0)
-    .sort((a, b) => b[1].dilakukan / b[1].disarankan - a[1].dilakukan / a[1].disarankan)
-    .slice(0, 3) as [Kegiatan, { disarankan: number; dilakukan: number; membantu?: number }][];
-
-  const baris = [
-    { label: "Sesi tuntas", v: tuntas, max: total },
-    { label: "Jeda diambil", v: jeda, max: jedaMax },
-    { label: "Rencana terasa membantu", v: membantu, max: umpan.length },
-  ];
-
-  return (
-    <section aria-labelledby="timer-judul" className="card p-6">
-      <div className="flex flex-wrap items-center gap-2">
-        <h2 id="timer-judul" className="text-lg font-bold">
-          Hasil timer dan jeda
-        </h2>
-        {contoh && <SampleTag />}
-      </div>
-      {rekap.length === 0 && umpan.length === 0 ? (
-        <>
-          <p className="mt-3 text-sm leading-relaxed text-ink-2">
-            Jalankan rencana dengan timer. Sesi yang tuntas dan jeda yang diambil tercatat di sini.
-          </p>
-          <Pill href="/rencana/sesi" variant="secondary" className="mt-4">
-            Buka timer
-          </Pill>
-        </>
-      ) : (
-        <div className="mt-5 grid gap-8 lg:grid-cols-2">
-          <ul className="space-y-4">
-            {baris.map((b) => (
-              <li key={b.label}>
-                <div className="flex justify-between text-sm">
-                  <span>{b.label}</span>
-                  <span className="font-bold tabular-nums">{b.max ? `${b.v} dari ${b.max}` : "–"}</span>
-                </div>
-                <ProgressBar value={b.v} max={b.max || 1} tone="blue" label={`${b.label} ${b.v} dari ${b.max}`} className="mt-1.5 h-2" />
-              </li>
-            ))}
-          </ul>
-          <div className="lg:border-l lg:border-line lg:pl-8">
-            <p className="text-sm font-semibold">Kegiatan jeda yang kamu tandai</p>
-            {kegiatan.length ? (
-              <ul className="mt-2 divide-y divide-line">
-                {kegiatan.map(([j, v]) => (
-                  <li key={j} className="flex items-center justify-between gap-3 py-2 text-sm">
-                    <span>{NAMA_KEGIATAN[j]}</span>
-                    <span className="text-right tabular-nums text-ink-2">
-                      <b className="font-bold text-ink">{v.dilakukan}</b> dari {v.disarankan} saran
-                      {(v.membantu ?? 0) > 0 && <span className="block text-xs">{v.membantu} kali dinilai membantu</span>}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-2 text-sm text-ink-2">Belum ada kegiatan jeda yang ditandai.</p>
-            )}
-            {ditambah > 0 && <p className="mt-2 text-xs text-ink-2">Jeda ditambah total {ditambah} menit karena kamu masih capek atau sering pindah tab.</p>}
-            {catatan && <p className="mt-3 line-clamp-2 text-xs text-ink-2">Catatan terakhir: &ldquo;{catatan}&rdquo;</p>}
-          </div>
-        </div>
-      )}
-    </section>
-  );
-}
-
-const NADA: Record<Pola["nada"], { label: string; icon: ReactNode }> = {
-  perhatian: { label: "Perlu diperhatikan", icon: <IconAlert className="size-4" /> },
-  baik: { label: "Sudah baik", icon: <IconCheck className="size-4" /> },
-  info: { label: "Catatan", icon: <IconList className="size-4" /> },
-};
-
-/** Satu-satunya blok gelap di dashboard, karena ini kesimpulan minggunya. */
-function PolaCard({ pola }: { pola: Pola[] }) {
-  return (
-    <section aria-labelledby="pola-judul" className="card p-6">
-      <h3 id="pola-judul" className="flex items-center gap-2 text-lg font-bold">
-        <IconBrain className="size-5 text-iris" />
-        Pola minggu ini
-      </h3>
-      <p className="mt-0.5 text-sm text-ink-2">Dibaca dari datamu dengan aturan tetap. Bukan diagnosis.</p>
-      <ul className="mt-5 space-y-3">
-        {pola.map((p) => (
-          <li key={p.judul} className="rounded-xl bg-mist p-4">
-            <p className={`flex items-center gap-1.5 text-xs font-semibold ${p.nada === "perhatian" ? "text-berat" : "text-ink-2"}`}>
-              {NADA[p.nada].icon}
-              {NADA[p.nada].label}
-            </p>
-            <p className="mt-1.5 text-[15px] font-semibold leading-snug">{p.judul}</p>
-            <p className="mt-1 text-sm leading-relaxed text-ink">{p.isi}</p>
-            <p className="mt-2 text-xs text-ink-2">Aturan: {p.aturan}</p>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }

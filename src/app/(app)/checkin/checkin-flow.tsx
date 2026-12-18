@@ -135,7 +135,7 @@ export function CheckinFlow({ checkinKe, initial }: { checkinKe: number; initial
 
           <div className="card flex flex-col items-stretch gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-[14px] text-ink-2" aria-live="polite">
-              {stres === null ? "Pilih tingkat stres dulu." : `Check-in ke-${checkinKe}. Setelah ini tes reaksi sekitar 1 menit, boleh dilewati.`}
+              {stres === null ? "Pilih tingkat stres dulu." : `Check-in ke-${checkinKe}. Berikutnya tes reaksi sekitar 1 menit, boleh dilewati.`}
             </p>
             <button type="submit" disabled={stres === null} className={btn("primary", "lg")}>
               Lanjut ke tes reaksi
@@ -156,7 +156,7 @@ export function CheckinFlow({ checkinKe, initial }: { checkinKe: number; initial
           {pending || !error ? (
             <div className="flex items-center gap-3">
               <Spinner className="size-5 text-iris" />
-              <p className="text-lg font-bold">Menyusun hasil check-in…</p>
+              <p className="text-lg font-bold">Menyimpan dan menghitung hasil check-in…</p>
             </div>
           ) : (
             <div>
@@ -165,7 +165,7 @@ export function CheckinFlow({ checkinKe, initial }: { checkinKe: number; initial
               </Alert>
               <div className="mt-5 flex flex-wrap gap-3">
                 <button type="button" onClick={() => kirim(trials)} className={btn("primary")}>
-                  Kirim lagi
+                  Kirim check-in lagi
                 </button>
                 <button
                   type="button"
@@ -175,7 +175,7 @@ export function CheckinFlow({ checkinKe, initial }: { checkinKe: number; initial
                   }}
                   className={btn("secondary")}
                 >
-                  Ulangi tes
+                  Ulangi tes reaksi
                 </button>
               </div>
             </div>

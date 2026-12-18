@@ -1,10 +1,11 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { LEVEL_STYLE, tandaLelah, type FatigueLevel } from "@/lib/fatigue";
+import { IconTopi } from "@/components/app/icons";
 
 /* ---------- Tombol ---------- */
 
-export type BtnVariant = "primary" | "secondary" | "ghost" | "danger" | "light" | "ghostDark";
+export type BtnVariant = "primary" | "secondary" | "soft" | "ghost" | "danger" | "light" | "ghostDark";
 export type BtnSize = "sm" | "md" | "lg";
 
 /** Kelas tombol bersama, untuk <button> dan <Link>. */
@@ -13,8 +14,9 @@ export function btn(variant: BtnVariant = "primary", size: BtnSize = "md", extra
     "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50";
   const sizes = { sm: "h-11 px-4 text-sm", md: "h-11 px-5 text-[15px]", lg: "h-12 px-6 text-base" };
   const variants = {
-    primary: "bg-iris text-white shadow-sm shadow-iris/30 hover:bg-blue-700",
+    primary: "bg-iris text-white hover:bg-iris-2 active:bg-iris-2",
     secondary: "border border-line bg-white text-ink hover:border-slate-300 hover:bg-mist",
+    soft: "bg-sky text-iris hover:bg-iris/15",
     ghost: "text-iris hover:bg-iris/5",
     danger: "bg-tinggi text-white hover:bg-red-700",
     light: "bg-white text-ink hover:bg-white/90",
@@ -40,7 +42,7 @@ export type Tone = "violet" | "blue" | "green" | "amber" | "red" | "orange" | "t
 
 export const TONE: Record<Tone, { chip: string; text: string; bar: string; soft: string; border: string }> = {
   violet: { chip: "bg-violet-50 text-violet-600", text: "text-violet-600", bar: "bg-violet-500", soft: "bg-violet-50", border: "border-violet-200" },
-  blue: { chip: "bg-blue-50 text-blue-600", text: "text-blue-600", bar: "bg-blue-500", soft: "bg-blue-50", border: "border-blue-200" },
+  blue: { chip: "bg-sky text-iris", text: "text-iris", bar: "bg-iris", soft: "bg-sky", border: "border-iris/30" },
   green: { chip: "bg-green-50 text-green-600", text: "text-green-700", bar: "bg-green-500", soft: "bg-green-50", border: "border-green-200" },
   amber: { chip: "bg-amber-50 text-amber-600", text: "text-amber-700", bar: "bg-amber-400", soft: "bg-amber-50", border: "border-amber-200" },
   red: { chip: "bg-red-50 text-red-600", text: "text-red-600", bar: "bg-red-500", soft: "bg-red-50", border: "border-red-200" },
@@ -137,7 +139,7 @@ export function Alert({
   className?: string;
 }) {
   const t = TONE[tone];
-  const ink = { red: "text-red-800", amber: "text-amber-900", green: "text-green-800", blue: "text-blue-800", violet: "text-violet-800", orange: "text-orange-800", teal: "text-teal-800", slate: "text-slate-700" }[tone];
+  const ink = { red: "text-red-800", amber: "text-amber-900", green: "text-green-800", blue: "text-iris-2", violet: "text-violet-800", orange: "text-orange-800", teal: "text-teal-800", slate: "text-slate-700" }[tone];
   return (
     <div role={role} className={`flex gap-2.5 rounded-xl border px-4 py-3 text-[14px] leading-relaxed ${t.soft} ${t.border} ${ink} ${className}`}>
       {icon && <span className={`mt-0.5 shrink-0 ${t.text}`}>{icon}</span>}
@@ -173,8 +175,9 @@ export function SampleTag({ className = "" }: { className?: string }) {
 
 export function Logo({ onDark = false, tagline = false }: { onDark?: boolean; tagline?: boolean }) {
   return (
-    // Logo sementara berupa nama produk saja. Tanda gambar menunggu konsep logo dari pemilik produk.
-    <span className="inline-flex items-center">
+    // Tanda topi wisuda mengikuti wireframe dari pemilik produk.
+    <span className="inline-flex items-center gap-2">
+      <IconTopi className={`size-7 shrink-0 ${onDark ? "text-white" : "text-ink"}`} />
       <span className="leading-tight">
         <span className={`block text-[19px] font-extrabold tracking-tight ${onDark ? "text-white" : "text-ink"}`}>Studivo</span>
         {tagline && <span className={`block text-xs ${onDark ? "text-slate-300" : "text-ink-2"}`}>Rencana belajar malam</span>}
